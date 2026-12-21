@@ -1,0 +1,53 @@
+# JobsOCR 根目录、Rust 核心与各端接口忽略构建缓存和分发文件。
+# 编译目录、访达信息和未完成的临时文件。
+**/target/
+**/Dist/
+.DS_Store
+**/*.partial
+**/.build*/
+**/build/
+**/DerivedData/
+# 静态库、动态库与编译器中间文件按目标平台重建。
+**/*.a
+**/*.o
+**/*.obj
+**/*.rlib
+**/*.rmeta
+**/*.so
+**/*.dylib
+**/*.dll
+**/*.lib
+# 可执行文件、应用包、框架和调试符号。
+**/*.exe
+**/*.app/
+**/*.framework/
+**/*.xcframework/
+**/*.ipa
+**/*.apk
+**/*.aab
+**/*.hap
+**/*.dSYM/
+# 分发归档由打包流程生成。
+**/*.zip
+**/*.tar
+**/*.gz
+
+# 本地项目技能与调试、安装及离线部署产物
+/发布包/
+/.agents/skills/
+/代码/项目依赖/*/发布包/
+/代码/项目依赖/*/.agents/skills/
+# Node.js 依赖与 Python 字节码缓存。
+node_modules
+__pycache__/
+*.pyc
+
+# Dart 本地工程缓存。
+**/.dart_tool/
+
+# 各级项目报告仅保留在本机，含接入示例和内嵌依赖。
+项目相关报告/
+
+# 示例安装后生成的依赖和工作区，保留 Podfile 与规格文件。
+/代码/接入示例/Apple/CocoaPods/Pods/
+/代码/接入示例/Apple/CocoaPods/*.xcworkspace/

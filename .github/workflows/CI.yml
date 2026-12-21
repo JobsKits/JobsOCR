@@ -1,0 +1,77 @@
+name: JobsOCR CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: '1.95.0'
+
+jobs:
+  native:
+    name: Native OCR (${{ matrix.platform }})
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: macOS-arm64
+          - os: ubuntu-24.04
+            platform: Linux-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/Distribution
+            代码/项目代码/Core/src
+            代码/项目代码/C
+            代码/项目代码/CLI
+            代码/项目代码/Core/tests
+            代码/项目代码/Core/ThirdParty
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare the native Rust and C toolchains
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          rustc -vV
+          cargo --version
+          cc --version
+          node --version
+          if [[ ! -s "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" ]]; then
+            rustup component add rust-docs --toolchain "$RUSTUP_TOOLCHAIN"
+          fi
+      - name: Build and test the extracted CLI and C library
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          node --test .github/Distribution/release.test.mjs
+          node .github/Distribution/build.mjs "$RUNNER_TEMP/packages-$PLATFORM"
+          test -s "$RUNNER_TEMP/packages-$PLATFORM/JobsOCR-$PLATFORM.tar.gz"
+      - name: Hand the verified archive to the release job
+        if: inputs.release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ matrix.platform }}
+          path: ${{ runner.temp }}/packages-${{ matrix.platform }}/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
