@@ -1,0 +1,21 @@
+# 直接生成示例的 Pods 工程，接入 App 时把依赖声明放入已有 target。
+install! 'cocoapods', :integrate_targets => false
+
+def jobs_ocr_examples
+  pod 'JobsRustOCR',    :path => '../../../项目代码'
+  pod 'JobsOCRExample', :path => '.'
+  # 支持已校验的官方本地运行时，未指定时按常规从 Pod 源解析。
+  if ENV['JOBS_ORT_POD'] && !ENV['JOBS_ORT_POD'].empty?
+    pod 'onnxruntime-c', :path => ENV['JOBS_ORT_POD']
+  end
+end
+
+target 'JobsOCRiOS' do
+  platform :ios, '15.1'
+  jobs_ocr_examples
+end
+
+target 'JobsOCRMacOS' do
+  platform :osx, '14.0'
+  jobs_ocr_examples
+end

@@ -1,0 +1,11 @@
+[package]
+name = "jobs-ocr-example"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[dependencies]
+jobs-ocr = { path = "../../项目代码/Core" }
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-17", "alternative-backend"] }

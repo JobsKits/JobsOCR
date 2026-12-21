@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "files": [
+    "README.md",
+    "TODO/TODO.md",
+    "代码/接入示例/Apple/CocoaPods/README.md",
+    "代码/接入示例/Apple/MacOS/README.md",
+    "代码/接入示例/README.md",
+    "代码/项目代码/Core/README.md",
+    "代码/项目代码/README.md",
+    "官网/README.md",
+    "测试/README.md",
+    ".jobs-markdown-toc/README.md"
+  ],
+  "countOnly": []
+}

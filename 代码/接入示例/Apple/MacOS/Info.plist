@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>JobsOCRDemo</string>
+    <key>CFBundleIdentifier</key><string>com.jobs.ocr.demo</string>
+    <key>CFBundleName</key><string>Jobs OCR</string>
+    <key>CFBundleDisplayName</key><string>Jobs OCR</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>zh-Hans</string><string>zh-Hant</string><string>bo</string><string>en</string><string>ja</string>
+        <string>fr</string><string>es</string><string>de</string><string>ru</string><string>ko</string>
+    </array>
+</dict>
+</plist>

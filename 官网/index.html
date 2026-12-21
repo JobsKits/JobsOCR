@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="JobsOCR 用 Rust 在设备端识别图片，返回可复制的文字、坐标和 Markdown。查看真实混排样本和各平台接入方法。">
+  <meta name="color-scheme" content="light dark">
+  <title>JobsOCR · 离线文字识别</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./viewer.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header class="wrap">
+  <a class="brand" href="#top"><span class="mark" aria-hidden="true">文</span>JobsOCR</a>
+  <nav aria-label="主要导航"><a href="#example">识别样本</a><a href="#guide">接入指南</a><a href="#database">数据库与版本</a></nav>
+</header>
+<main id="main">
+  <section class="hero wrap">
+    <div class="intro">
+      <p class="eyebrow"><b></b> RUST / OFFLINE OCR <span>v0.1.0</span></p>
+      <h1>图片转文字，<br>就在<span>本机</span>。</h1>
+      <p class="lede">把离线识别放进你的应用。准备好本地模型和运行时，断网也能从图片中提取文字、行框和段落。</p>
+      <div class="actions"><a class="button" href="#example">看识别效果 <span aria-hidden="true">↘</span></a><a class="guide" href="#guide">接入我的应用 <span aria-hidden="true">→</span></a></div>
+    </div>
+    <figure class="scene" aria-label="从图片到文本的三层结构示意">
+      <div class="scope"><span>FIG 01</span><span id="current">行框定位</span></div>
+      <div id="stage" tabindex="0" aria-label="拖动或用方向键调整图层视角，按回车复位" role="group">
+        <div class="sheet base" aria-hidden="true"><div class="ink">文字 <i>OCR</i></div><div class="stamp">JOBS &nbsp; / &nbsp; SCAN 001</div><div class="barcode"></div></div>
+        <div class="sheet cut" aria-hidden="true"><div class="ink">文字 <i>OCR</i></div><div class="linebox"></div><div class="laser"></div><div class="stamp">01 &nbsp; DETECT</div></div>
+        <div class="sheet result" aria-hidden="true"><div class="ink">文字 <i>OCR</i></div><div class="stamp">02 &nbsp; UTF-8</div><div class="cursor"></div></div>
+      </div>
+      <figcaption>
+        <div class="choices" aria-label="选择展示层">
+          <button data-step="0" aria-pressed="false">原图</button>
+          <button data-step="1" aria-pressed="true">行框</button>
+          <button data-step="2" aria-pressed="false">文字</button>
+        </div>
+        <button id="reset" aria-label="复位视角">↺ 复位</button>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap section" id="example">
+    <p class="eyebrow">01 / SAMPLE</p>
+    <h2>一张图，三行混排文字</h2>
+    <p class="muted">这是 Rust 核心在本机跑出的真实样本。选择一行文字，看它在原图中的位置。网页只回放已保存的结果。</p>
+    <div class="sample">
+      <div class="preview">
+        <div class="sub"><span>测试原图</span><span>PNG · 1600 × 500</span></div>
+        <div id="page"><img src="sample.png" alt="中英文混排的三行测试原图" width="1600" height="500"><span id="bounds"></span></div>
+        <p id="coordinate" aria-live="polite"></p>
+      </div>
+      <div class="output">
+        <div class="sub"><span>识别结果</span><button data-copy="plain">复制全文</button></div>
+        <div id="lines"></div>
+        <p class="muted">右侧百分比为模型对单行的置信度，无法代表整体准确率。第二行的冒号后多识别了一个空格。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="guide">
+    <p class="eyebrow">02 / INTEGRATION</p>
+    <h2>接入你的应用</h2>
+    <p class="muted">先准备 Rust 核心、Indra 模型和支持 C API v17 的 ONNX Runtime。根据宿主选择入口，在工作线程识别，回到界面前检查结果。</p>
+    <div id="platforms" aria-label="按语言或平台选择接入方式"></div>
+    <div id="instructions">
+      <div><h3 id="platform"></h3><p id="detail"></p><p class="path" id="path"></p></div>
+      <div class="editor">
+        <div class="sub"><span id="lang"></span><button data-copy="code">复制代码</button></div>
+        <pre tabindex="0"><code id="snippet"></code></pre>
+      </div>
+    </div>
+    <details><summary>哪些输入和输出可以使用？</summary><p>可读取 PNG、JPEG、BMP、TIFF 或 WebP。C 接口还能接收带行跨度的 RGBA8。文件需在 64 MB 和 2400 万像素以内。响应包含纯文字、行框、版面块与 Markdown。多页 PDF 需要宿主先逐页渲染成图片。</p></details>
+    <details><summary>是否可以直接在浏览器中识别？</summary><p>目前提供原生核心。浏览器无法直接加载这些本机库，尚无 WebAssembly 版本。网页上的演示无需上传图片。</p></details>
+  </section>
+  <section class="wrap section" id="database">
+    <p class="eyebrow">03 / DATA &amp; VERSIONS</p>
+    <h2>数据库与版本</h2>
+    <dl>
+      <div><dt>设备端核心</dt><dd>JobsOCR 0.1.0，要求 Rust 1.92+，本机验证使用 1.95.0。没有内置业务数据库。模型文件从本机读取，引擎驻留进程内存。</dd></div>
+      <div><dt>运行时与模型</dt><dd>ort 2.0.0-rc.15 调用 C API v17，本机验证使用 ONNX Runtime 1.24.2。模型使用 Indra 修订 bd02167，模型许可与代码分开。</dd></div>
+      <div><dt>桌面与移动端</dt><dd>命令行默认输出到终端，指定文件后才保存 JSON。MacOS 示例仅持久化主题和语言偏好。其它原生宿主自行管理图片、权限与结果。</dd></div>
+      <div><dt>本站</dt><dd>静态演示使用 Three.js 0.180.0 的三维图层。只在当前页面保存选中行和视角，刷新即重置。没有登录、上传或分析服务。</dd></div>
+    </dl>
+  </section>
+</main>
+<footer class="wrap" id="bottom"><a class="brand" href="#top"><span class="mark" aria-hidden="true">文</span>JobsOCR</a><span>代码 Apache-2.0</span><a href="https://github.com/datalab-to/indra">算法参考 Indra ↗</a><a href="https://huggingface.co/datalab-to/indra-ocr/blob/bd02167fdf2005a19962cc15188f8496a2c87d3b/LICENSE">模型许可 ↗</a></footer>
+<aside id="jump" hidden><a href="#top" aria-label="回到顶部">↑</a><a href="#bottom" aria-label="到底部">↓</a></aside>
+<div id="notice" role="status"></div>
+</body>
+</html>

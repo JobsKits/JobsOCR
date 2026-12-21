@@ -1,0 +1,8 @@
+name: jobs_ocr_example
+description: Read an image with the local JobsOCR Dart adapter.
+publish_to: none
+environment:
+  sdk: ">=3.7.0 <4.0.0"
+dependencies:
+  jobs_ocr:
+    path: ../../项目代码/Dart

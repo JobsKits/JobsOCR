@@ -1,0 +1,8 @@
+name: jobs_ocr
+description: Native JobsOCR file bindings for Dart and Flutter
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ">=3.7.0 <4.0.0"
+dependencies:
+  ffi: 2.2.0

@@ -1,0 +1,10 @@
+{
+  "height" : 500,
+  "kind" : "synthetic text fixture; not a scanned document benchmark",
+  "lines" : [
+    "离线文字识别 Rust 核心",
+    "跨平台：iOS Android HarmonyOS",
+    "Jobs OCR 2026"
+  ],
+  "width" : 1600
+}
