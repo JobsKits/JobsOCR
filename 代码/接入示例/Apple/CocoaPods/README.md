@@ -78,6 +78,6 @@ OCRExample.readText(from: imageData) { result in
 - iOS 将 [ReadPhoto.swift](../iOS/ReadPhoto.swift) 加进目标，从选图器回调取首个 `PHPickerResult` 调用 `ReadPhoto.recognize(photo) { result in … }`。用户取消时跳过空结果。
 - [**MacOS**](https://www.apple.com/macos/) 的[窗口示例](../MacOS/README.md)直接调用桥，加入示例的源文件、桥接头和翻译即可，勿再次编译图片桥。
 
-本机以 `onnxruntime-c` 1.24.2 的本地组件验证了 ARM64 桌面、iOS 真机 SDK 与模拟器 SDK 的编译和链接。桌面用[三行混排图](../../../项目代码/Core/tests/Fixtures/MixedScript/00-OriginalThreeLines.png)实测文字与主队列回调，并核对了空数据错误。iOS 选图和设备推理待验。
+本机以 `onnxruntime-c` 1.24.2 的本地组件验证了 ARM64 桌面、iOS 真机 SDK 与模拟器 SDK 的编译和链接。桌面用[三行混排图](../../../项目代码/Core/tests/Fixtures/MixedScript/00-OriginalThreeLines.png)实测文字与主队列回调，并核对了空数据错误。iPhone 13（iOS 27.4）通过 [OCRExample](./Core/OCRExample.swift) 分别识别应用内样图和系统文件选择器选取的同一张图，两次主线程回调均返回相同的三行文字。相册选图回调（PHPicker）仍需单独验证。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

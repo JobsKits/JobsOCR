@@ -11,7 +11,8 @@ a:hover,button:hover{color:var(--hot)}
 .skip:focus{top:0}
 .wrap{width:min(1180px,89%);margin:auto}
 header,nav,footer,.actions,.sub,figcaption,.choices,.scope,.brand,#platforms{display:flex;align-items:center}
-header{height:88px;justify-content:space-between;border-bottom:1px solid var(--dim)}
+html{scroll-padding-top:var(--bar-height,88px)}
+header{position:sticky;top:0;z-index:6;background:var(--bg);height:88px;justify-content:space-between;border-bottom:1px solid var(--dim)}
 .brand{font:730 24px/1.3 Helvetica,Arial,sans-serif;letter-spacing:-1px;gap:10px}
 .mark{display:grid;place-items:center;font:800 18px/1 sans-serif;color:white;background:#cc3e13;border-radius:6px;width:34px;height:34px;outline:1px dashed white;outline-offset:-5px}
 nav,footer{gap:clamp(18px,3vw,50px);font-size:14px;font-weight:550}
@@ -63,6 +64,8 @@ figcaption{bottom:18px;font-size:14px;font-weight:600}
 .section{padding:74px 0 84px;border-top:1px solid var(--dim)}
 /* 刷新带锚点的网址时，样本行和接入代码渲染后不再二次偏移。 */
 main>section:target{overflow-anchor:none}
+header:before{content:"";position:absolute;inset:0;z-index:-1;box-shadow:0 0 0 100vw var(--bg);clip-path:inset(0 -100vw)}
+.section>h2{position:sticky;top:var(--bar-height,88px);z-index:2;padding-block:7px;background:var(--bg)}
 h2{font-size:clamp(30px,3.5vw,48px);font-weight:720;letter-spacing:-.04em;line-height:1.3;margin:15px 0 18px}
 .sample,#instructions{display:grid;grid-template-columns:1.1fr 1fr;gap:38px;margin-top:40px}
 .preview,.output{display:flex;flex-direction:column;justify-content:space-between;gap:22px}
@@ -116,7 +119,8 @@ footer{padding:32px 0 50px;margin-top:auto;border-top:1px solid var(--dim);flex-
 footer .brand{margin-right:auto}
 #jump{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:3;border-radius:9px;border:1px solid var(--dim);background:var(--paper);box-shadow:0 3px 10px #14271e0a}
 #jump a{width:40px;height:42px;display:grid;place-items:center;font:20px/1 sans-serif}
-#jump a+a{border-top:1px solid var(--dim)}
+#jump a[hidden]{display:none}
+#jump a:not([hidden])+a{border-top:1px solid var(--dim)}
 #notice:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 20px;border-radius:8px;z-index:4}
 @media(max-width:960px){
 .wrap{width:88%}.hero{grid-template-columns:1fr 1fr}.actions{gap:16px;font-size:14px}.actions a{gap:6px}.button{padding:12px 14px}
@@ -125,7 +129,7 @@ footer .brand{margin-right:auto}
 @media(max-width:760px){
 .wrap{width:calc(100% - 44px)}
 header{height:72px}.brand{font-size:20px;gap:7px}.mark{width:30px;height:30px;font-size:16px}
-nav{font-size:13px;gap:18px}.hero,.sample,#instructions{grid-template-columns:1fr;gap:32px}.hero,.section{padding:44px 0}
+nav{font-size:13px;gap:18px}.hero,.sample,#instructions{grid-template-columns:1fr;gap:32px}.hero,.section{padding:44px 0}.section{padding-right:24px}
 h1{font-size:clamp(44px,10.7vw,66px);margin:20px 0}.lede{max-width:32em}.actions{margin-top:24px;gap:26px}.scene{max-width:100%}
 #stage{aspect-ratio:1.32}.scope,figcaption{left:14px;right:14px}.scope{top:14px}figcaption{bottom:12px;right:27px}
 .choices button{padding:7px 12px}.preview{padding:16px;gap:15px}
@@ -133,7 +137,7 @@ h1{font-size:clamp(44px,10.7vw,66px);margin:20px 0}.lede{max-width:32em}.actions
 dl>div{grid-template-columns:1fr;gap:8px}
 footer{font-size:13px;gap:14px;padding-bottom:130px}
 footer .brand{width:100%}
-#jump{right:5px;bottom:max(12px,env(safe-area-inset-bottom));opacity:.98}
+#jump{right:max(5px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));opacity:.98}
 #jump a{width:32px;height:38px}
 }
 @media(max-width:600px){

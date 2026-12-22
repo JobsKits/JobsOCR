@@ -94,12 +94,12 @@
     <h2 id="score-title">工程评分</h2>
     <div class="score-summary">
       <div>
-        <p class="score-total"><strong>65</strong> / 100</p>
-        <p class="score-math">15 + 15 + 20 + 5 + 10 = 65</p>
+        <p class="score-total"><strong>75</strong> / 100</p>
+        <p class="score-math">15 + 15 + 20 + 10 + 15 = 75</p>
       </div>
       <div>
         <p><time datetime="2026-12-22">2026-12-22</time> · JobsOCR 0.1.0 · 工程自评</p>
-        <p>按已有测试记录核对 20 项，13 项通过，<mark class="score-gap">7 项待验</mark>。每项通过得 5 分，待验得 0 分。分数衡量工程验证覆盖情况，图片识别准确率需另测。</p>
+        <p>按已有测试记录核对 20 项，15 项通过，<mark class="score-gap">5 项待验</mark>。每项通过得 5 分，待验得 0 分。分数衡量工程验证覆盖情况，图片识别准确率需另测。</p>
       </div>
     </div>
     <dl class="score-rows">
@@ -124,20 +124,19 @@
         </dd>
       </div>
       <div>
-        <dt>移动设备验证 <span>5 / 20</span></dt>
+        <dt>移动设备验证 <span>10 / 20</span></dt>
         <dd>
-          <p>iOS 组件已通过模拟器和真机 SDK 编译链接。Android 与 HarmonyOS 已编译桥接代码，仍需在设备上运行。</p>
-          <p><mark class="score-gap">待验 · iOS 真机选图与识别。</mark></p>
+          <p>在 iPhone 13（iOS 27.4）上，通过系统文件选择器选取并识别了本站样图。三行文字与本站回放逐字一致。Android 和 HarmonyOS 已编译桥接代码。</p>
           <p><mark class="score-gap">待验 · Android 真机断网识别。</mark></p>
           <p><mark class="score-gap">待验 · HarmonyOS 真机断网识别。</mark></p>
         </dd>
       </div>
       <div>
-        <dt>分发与跨平台运行 <span>10 / 20</span></dt>
+        <dt>分发与跨平台运行 <span>15 / 20</span></dt>
         <dd>
-          <p>12 项发布流程测试通过。MacOS ARM64 发布包解压后能完成 8 张样图的识别。</p>
+          <p>12 项发布流程测试通过。MacOS ARM64 发布包解压后识别了 8 张样图。</p>
+          <p>在 VMware 的 Windows 11 ARM64 虚拟机中，ARM64 原生程序和 x64 兼容模式下的程序分别加载 ONNX Runtime DLL，识别了同一组 8 张样图。两组共 16 次识别，输出文字均与基线逐字一致。</p>
           <p><mark class="score-gap">待验 · Linux 原生环境加载动态库并识别图片。</mark></p>
-          <p><mark class="score-gap">待验 · Windows 原生环境加载动态库并识别图片。</mark></p>
         </dd>
       </div>
     </dl>

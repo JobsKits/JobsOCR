@@ -35,16 +35,16 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：150（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：153（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 JobsOCR 让原生应用在设备上把图片转成可复制的文字，用 [**Rust**](https://www.rust-lang.org/) 实现同一套离线识别管线。宿主负责图片来源、界面、资源与线程管理。
 
-**支持平台**　MacOS ARM64 已实测。Linux、Windows 提供命令行源码，iOS、Android、鸿蒙提供原生接口，移动端真机待验。
+**支持平台**　MacOS ARM64、Windows 11 ARM64 和 iPhone 13 已实测样图识别。Linux 提供命令行源码，Android 和鸿蒙提供原生接口。详见[各平台验证范围](#verification)。
 
 ## 一、<span id="product-capabilities">识别能力与接入范围</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- **支持平台**　[**MacOS**](https://www.apple.com/macos/) ARM64 已实测离线识别。[**Linux**](https://www.kernel.org/) 和 [**Windows**](https://www.microsoft.com/windows/) 提供命令行源码，尚未在这两个系统上实测推理。
-- **移动端接入**　[**iOS**](https://developer.apple.com/ios/) 15.1+ 的图片桥已编译链接，[**Android**](https://developer.android.com/) 和 [**HarmonyOS**](https://developer.huawei.com/consumer/cn/) 的 ARM64 接口已编译。三端均待真机识别验证。
+- **支持平台**　[**MacOS**](https://www.apple.com/macos/) ARM64 已实测离线识别。[**Windows**](https://www.microsoft.com/windows/) 11 ARM64 虚拟机中，ARM64 原生和 x64 兼容模式均通过 8 张样图测试。[**Linux**](https://www.kernel.org/) 提供命令行源码，原生推理待验。
+- **移动端接入**　[**iOS**](https://developer.apple.com/ios/) 15.1+ 的图片桥已在 iPhone 13 上识别[三行样图](./官网/sample.png)。[**Android**](https://developer.android.com/) 和 [**HarmonyOS**](https://developer.huawei.com/consumer/cn/) 的 ARM64 接口已编译，真机识别待验。
 - **浏览器**　官网只回放真实样本的识别结果，暂不支持网页端推理。
 
 - 本地识别 PNG、JPEG、BMP、TIFF、WebP 和 RGBA8，准备模型和运行时后可断网使用。
@@ -140,20 +140,22 @@ Linux 将 `OCR_RUNTIME` 换成完整的 `libonnxruntime.so` 路径，其它命�
 
 ### 4.2、<span id="windows">Windows</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-以下示例沿用已做源码检查的 `x86_64-pc-windows-gnu`，要求已准备该 Rust target、GNU／MinGW 链接器和 x64 ORT DLL。在 [**Windows**](https://www.microsoft.com/windows) 的 [**PowerShell**](https://learn.microsoft.com/powershell/) 中从仓根执行；替换实际图片与 DLL 路径：
+在 [**Windows**](https://www.microsoft.com/windows) 的 [**PowerShell**](https://learn.microsoft.com/powershell/) 中从仓根执行。示例使用 x64，ARM64 原生程序将 `$OCR_TARGET` 改为 `aarch64-pc-windows-gnullvm`。先准备目标对应的 Rust 标准库、链接器、ORT DLL 和依赖，再填写 DLL 路径。默认识别[官网样图](./官网/sample.png)。
 
 ```powershell
 $OCR_SOURCE_ROOT = (Get-Location).Path
 $OCR_BUILD = Join-Path ([IO.Path]::GetTempPath()) ('JobsOCR-' + [guid]::NewGuid())
+$OCR_TARGET = 'x86_64-pc-windows-gnu'
 $OCR_RUNTIME = 'C:\path\to\onnxruntime.dll'
-$OCR_IMAGE = 'C:\path\to\image.png'
-cargo build --locked --release --bin jobs-ocr --target x86_64-pc-windows-gnu --manifest-path "$OCR_SOURCE_ROOT/代码/项目代码/Core/Cargo.toml" --target-dir $OCR_BUILD
+$OCR_IMAGE = Join-Path $OCR_SOURCE_ROOT '官网/sample.png'
+cargo build --locked --release --bin jobs-ocr --target $OCR_TARGET --manifest-path "$OCR_SOURCE_ROOT/代码/项目代码/Core/Cargo.toml" --target-dir $OCR_BUILD
 if ($LASTEXITCODE -ne 0) { throw 'Rust OCR build failed' }
-& "$OCR_BUILD/x86_64-pc-windows-gnu/release/jobs-ocr.exe" $OCR_RUNTIME "$OCR_SOURCE_ROOT/代码/项目代码/Core/Models" $OCR_IMAGE "$OCR_BUILD/result.json"
+& "$OCR_BUILD/$OCR_TARGET/release/jobs-ocr.exe" $OCR_RUNTIME "$OCR_SOURCE_ROOT/代码/项目代码/Core/Models" $OCR_IMAGE "$OCR_BUILD/result.json"
 if ($LASTEXITCODE -ne 0) { throw 'Rust OCR recognition failed' }
+Get-Content "$OCR_BUILD/result.json" -Raw -Encoding UTF8 | ConvertFrom-Json | Select-Object -ExpandProperty text
 ```
 
-DLL 及其依赖必须与进程架构一致。MSVC target 尚须另行验证；GNU 静态库不能直接当作 MSVC 库。本节是目标系统使用说明，当前没有 Windows／Linux 桌面真实推理验收记录。
+DLL 及其依赖必须与进程架构一致。在 Windows ARM64 上运行 x64 程序时也要配套 x64 DLL。MSVC target 尚须另行验证，GNU 静态库不能直接当作 MSVC 库。实际测试环境和识别结果见[验证范围](#verification)。
 
 ## 五、<span id="c-abi">C／C++ 等原生宿主接入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -278,9 +280,10 @@ ArkTS 使用 [Native API 模块](./代码/项目代码/HarmonyOS/JobsOCRModule.c
 | --- | --- | --- |
 | Rust 纯核心 | 30项核心契约、8图真实推理、35行扫描内容回归通过 | 仅覆盖记录的样本与本机系统，完整准确率／功耗／内存另验 |
 | [**MacOS**](https://www.apple.com/macos/) | ARM64 本地组件链接及三行混排图实测，窗口示例编译链接和 4 组契约通过。另有 CLI 扫描、中文图禁网识别及两图 Vision 对照 | 完整窗口交互、Intel 实机、更多样本 |
-| iOS | 新选图入口和两个本地组件均通过 ARM64 模拟器与真机 SDK 编译链接。五个外部宿主曾用模拟器识别同图 | 真机安装和识别、完整交互与资源生命周期 |
+| iOS | 选图入口与两个组件通过 ARM64 模拟器和真机 SDK 编译链接。在 iPhone 13（iOS 27.4）上，签名测试应用通过 [OCRExample](./代码/接入示例/Apple/CocoaPods/Core/OCRExample.swift) 分别识别包内样图和系统文件选择器选取的[同一张图](./官网/sample.png)。两次主线程回调的三行文字均与[官网回放](./官网/sample-lines.json)逐字一致。系统文件选图也已在 iOS 27.3 模拟器通过 | 相册选图（PHPicker）、断网冷启动、取消与资源生命周期 |
 | Android ARM64 | NDK 核心链接、符号／ELF 核验及 JNI 目标文件编译 | ORT、整机链接与设备离线推理 |
-| Linux／Windows／OHOS | 指定 target 源码检查 | 目标系统完整链接、运行时及设备推理 |
+| Windows | 在 VMware 的 Windows 11 专业版 ARM64（10.0.26300）中，ARM64 原生与 x64 兼容模式分别加载对应的 ONNX Runtime 1.24.2 DLL。两个版本各识别 [8 张样图](./代码/项目代码/Core/tests/Fixtures/MixedScript/expected.json)，16 次输出文字均与基线一致。[官网样图](./官网/sample.png)三行文字与[回放](./官网/sample-lines.json)逐字一致 | 原生 x64 系统、MSVC 构建及正式分发包 |
+| Linux／OHOS | 指定 target 源码检查 | 目标系统完整链接、运行时及设备推理 |
 | Web | 未实现 | WASM 后端、浏览器适配与验证 |
 
 [下一步](./TODO/TODO.md) · [接口测试与绑定回归](./测试/README.md#bindings)

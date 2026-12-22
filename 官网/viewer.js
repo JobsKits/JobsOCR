@@ -95,8 +95,12 @@ lines.forEach((line, n) => {
 paintLine(0)
 
 const platforms = [
-  ['命令行', 'MacOS、Linux 与 Windows', '下载对应平台包或编译 jobs-ocr。将三个变量分别指向运行时动态库、模型目录和图片。示例使用 POSIX 终端，省略输出文件可直接查看结果。', 'CLI/main.rs', 'Shell',
+  ['命令行', 'MacOS 与 Linux', '下载对应平台包或编译 jobs-ocr。将三个变量分别指向运行时动态库、模型目录和图片。示例使用 POSIX 终端，省略输出文件可直接查看结果。', 'CLI/main.rs', 'Shell',
    './bin/jobs-ocr "$JOBS_OCR_RUNTIME" \\\n  "$JOBS_OCR_MODELS" "$IMAGE" result.json'],
+  ['Windows', 'Windows 命令行', '从源码编译 jobs-ocr.exe，准备与程序架构一致的 onnxruntime.dll 及其依赖。在包含程序、运行库、Models 目录和 sample.png 的测试目录中运行。省略 result.json 可直接查看结果。', 'CLI/main.rs', 'PowerShell',
+   String.raw`& .\jobs-ocr.exe .\onnxruntime.dll .\Models .\sample.png result.json
+if ($LASTEXITCODE -ne 0) { throw 'JobsOCR failed' }
+Get-Content .\result.json -Raw -Encoding UTF8 | ConvertFrom-Json | Select-Object -ExpandProperty text`],
   ['C / C++', '原生宿主', '用 CMake 将 Rust 静态库和同架构的 ONNX Runtime 链接成 jobsocr_host。C++ 用智能指针自动释放结果，C 调用者每次取得 JSON 后需显式释放一次。', 'C/JobsOCRHost.h · Cpp/JobsOCR.hpp', 'C++17',
    '#include <cstdio>\n#include "JobsOCR.hpp"\nauto result = jobs_ocr::recognizeFile(image, models);\nif (result) {\n    std::puts(result.get());\n}'],
   ['Apple', 'iOS 与 MacOS', '将 Objective-C++ 图片桥编入宿主，Swift 导入公开头。把模型放入 JobsRustOCRResources.bundle。后台识别完成后在主队列接收结果。', 'Apple/Core/JobsRustOCR', 'Swift',
@@ -149,9 +153,37 @@ document.querySelectorAll('[data-copy]').forEach(button => {
     noticeTimer = setTimeout(() => { find('notice').textContent = '' }, 2000)
   }
 })
-function checkHeight() {
-  find('jump').hidden = document.documentElement.scrollHeight <= innerHeight + 1
+const jumps = find('jump')
+const [up, down] = jumps.querySelectorAll('a')
+const scroller = document.scrollingElement
+const header = document.querySelector('header')
+
+function updateJumps() {
+  const end = scroller.scrollHeight - scroller.clientHeight
+  const focused = document.activeElement
+  jumps.hidden = end <= 1
+  up.hidden = scroller.scrollTop <= 1
+  down.hidden = scroller.scrollTop >= end - 1
+  if (jumps.hidden) return
+  if (focused === up && up.hidden) down.focus({ preventScroll: true })
+  if (focused === down && down.hidden) up.focus({ preventScroll: true })
 }
-new ResizeObserver(checkHeight).observe(document.body)
-window.addEventListener('resize', checkHeight)
-checkHeight()
+
+function layout() {
+  document.documentElement.style.setProperty('--bar-height', header.offsetHeight + 'px')
+  updateJumps()
+}
+
+jumps.addEventListener('click', event => {
+  const link = event.target.closest('a')
+  if (!link || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+  event.preventDefault()
+  window.scrollTo({ top: link === up ? 0 : scroller.scrollHeight, behavior: 'instant' })
+  updateJumps()
+})
+const resize = new ResizeObserver(layout)
+resize.observe(header)
+resize.observe(document.body)
+window.addEventListener('resize', layout)
+window.addEventListener('scroll', updateJumps, { passive: true })
+layout()
