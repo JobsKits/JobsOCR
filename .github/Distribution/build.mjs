@@ -99,6 +99,22 @@ function notices() {
   console.log('Verified Cargo.lock and notices for', names.size, 'packages')
 }
 
+// Rust's prebuilt native helpers can retain the upstream runner's DWARF paths.
+// Apple strip on the whole archive also changes Rust symbols and breaks C linkage.
+function stripNativeDebugInfo() {
+  const library = join(stage, 'lib/libJobsOCRCore.a')
+  const objects = run(stage, 'ar', '-t', library).split('\n')
+    .filter(name => /^[a-f0-9]+-[A-Za-z0-9_]+\.o$/.test(name))
+  if (!objects.length) return
+  const dir = join(work, 'native-objects')
+  mkdirSync(dir)
+  run(dir, 'ar', '-x', library, ...objects)
+  const affected = objects.filter(name => read(join(dir, name)).includes('/Users/'))
+  if (!affected.length) return
+  run(dir, 'strip', '-S', ...affected)
+  run(dir, 'ar', '-r', library, ...affected)
+}
+
 function compile() {
   const tests = run(source, 'cargo', 'test', '--locked', '--release', '--all-targets')
   const passed = [...tests.matchAll(/test result: ok\. (\d+) passed/g)].reduce((n, m) => n + Number(m[1]), 0)
@@ -110,9 +126,14 @@ function compile() {
   copy(release, stage, 'jobs-ocr', 'bin/jobs-ocr')
   copy(release, stage, 'libjobs_ocr.a', 'lib/libJobsOCRCore.a')
   chmodSync(join(stage, 'bin/jobs-ocr'), 0o755)
+  const buildRoots = [work, homedir()]
+  if (process.platform === 'darwin') {
+    stripNativeDebugInfo()
+    buildRoots.push('/Users')
+  }
   for (const file of ['bin/jobs-ocr', 'lib/libJobsOCRCore.a']) {
     const bytes = read(join(stage, file))
-    for (const path of [work, homedir()]) assert(!bytes.includes(path + '/'), 'Build path in ' + file)
+    for (const path of buildRoots) assert(!bytes.includes(path + '/'), 'Build path in ' + file)
   }
   writeFileSync(join(stage, 'README.txt'), [
     'JobsOCR · ' + host,

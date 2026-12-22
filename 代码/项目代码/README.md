@@ -8,7 +8,8 @@
 <summary>📚 目录（点击展开 / 收起）</summary>
 
 - [🔥 前言](#%E5%89%8D%E8%A8%80)
-- [一、构建共享宿主接口](#host)
+- [一、接口与工程入口](#%E6%8E%A5%E5%8F%A3%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%85%A5%E5%8F%A3)
+- [二、构建共享宿主接口](#host)
 
 </details>
 <!-- jobs-toc:end -->
@@ -20,6 +21,8 @@
 > 当前总行数：30（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 [Rust 核心](./Core/README.md)以 [Cargo 清单](./Core/Cargo.toml)和[锁文件](./Core/Cargo.lock)固定构建。只有一套模型、推理逻辑和 Rust 导出。没有内嵌的独立产品。第三方许可与模型清单随 Core 保留，宿主按平台另备 ONNX Runtime。详见[模型边界](./Core/README.md#models)。
+
+## 一、<span id="接口与工程入口">接口与工程入口</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 | 入口 | 用途 |
 | --- | --- |
@@ -33,7 +36,7 @@
 | [Dart](./Dart/lib/jobs_ocr.dart) | 原生 Flutter 或 Dart 使用 FFI，在工作 isolate 解析 JSON |
 | [Python](./Python/jobs_ocr.py) | 标准库 ctypes 在后台调用同一动态库，返回字典 |
 
-## 一、<span id="host">构建共享宿主接口</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
+## 二、<span id="host">构建共享宿主接口</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 
 从本目录运行。先设置 `JOBS_ORT_LIBRARY` 和 `JOBS_ORT_INCLUDE`，分别指向同一可信 ORT 版本的链接库及含 `onnxruntime_c_api.h` 的头目录，使用绝对路径。下例供 MacOS 或 Linux 本机构建。静态库名按实际 Rust 目标调整。
 

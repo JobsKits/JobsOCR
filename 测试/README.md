@@ -17,7 +17,11 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：21（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：22（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
+这里汇总 JobsOCR 识别、混排和各语言接口的回归检查。
+
+## 一、<span id="bindings">新增语言绑定的回归</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 
 在工程根运行下列命令。Rust 的[契约测试](../代码/项目代码/Core/tests/core_contract.rs)与样本留在 Cargo 工程内。
 
@@ -27,8 +31,6 @@ cargo test --locked --manifest-path 代码/项目代码/Core/Cargo.toml --target
 ```
 
 [混排端到端测试](../代码/项目代码/Core/tests/mixed_script_e2e.rs)需要模型与对应平台的运行时。构建、接口测试和真实识别的结论分别记录，参见[验证范围](../README.md#verification)。
-
-## 一、<span id="bindings">新增语言绑定的回归</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 
 按[共享宿主构建](../代码/项目代码/README.md#host)准备目标架构动态库后，把 `JOBS_OCR_HOST` 设为完整路径。下例从产品根执行，使用本机安装的 Python 3.10+ 与 Dart 3.7+。测试需要可信的 ONNX Runtime 及随核心保留的模型。
 

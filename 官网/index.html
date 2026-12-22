@@ -13,7 +13,12 @@
 <a class="skip" href="#main">跳到正文</a>
 <header class="wrap">
   <a class="brand" href="#top"><span class="mark" aria-hidden="true">文</span>JobsOCR</a>
-  <nav aria-label="主要导航"><a href="#example">识别样本</a><a href="#guide">接入指南</a><a href="#database">数据库与版本</a></nav>
+  <nav aria-label="主要导航">
+    <a href="#example">一张图，三行混排文字</a>
+    <a href="#guide">接入你的应用</a>
+    <a href="#database">数据库与版本</a>
+    <a href="#engineering-score">工程评分</a>
+  </nav>
 </header>
 <main id="main">
   <section class="hero wrap">
@@ -84,8 +89,62 @@
       <div><dt>本站</dt><dd>静态演示使用 Three.js 0.180.0 的三维图层。只在当前页面保存选中行和视角，刷新即重置。没有登录、上传或分析服务。</dd></div>
     </dl>
   </section>
+  <section class="wrap section" id="engineering-score" aria-labelledby="score-title">
+    <p class="eyebrow">04 / ENGINEERING</p>
+    <h2 id="score-title">工程评分</h2>
+    <div class="score-summary">
+      <div>
+        <p class="score-total"><strong>65</strong> / 100</p>
+        <p class="score-math">15 + 15 + 20 + 5 + 10 = 65</p>
+      </div>
+      <div>
+        <p><time datetime="2026-12-22">2026-12-22</time> · JobsOCR 0.1.0 · 工程自评</p>
+        <p>按已有测试记录核对 20 项，13 项通过，<mark class="score-gap">7 项待验</mark>。每项通过得 5 分，待验得 0 分。分数衡量工程验证覆盖情况，图片识别准确率需另测。</p>
+      </div>
+    </div>
+    <dl class="score-rows">
+      <div>
+        <dt>核心与识别回归 <span>15 / 20</span></dt>
+        <dd>
+          <p>30 项 Rust 核心测试通过。8 张样图的目标片段检查通过。扫描页的 35 行文字、行框和置信度与基线一致。</p>
+          <p><mark class="score-gap">待验 · 缺少大规模真实图片的混排识别准确率数据。</mark></p>
+        </dd>
+      </div>
+      <div>
+        <dt>离线与稳定性 <span>15 / 20</span></dt>
+        <dd>
+          <p>13 个模型文件的摘要一致。MacOS 禁网后可识别中文图片。C 接口完成 20 万次请求测试。</p>
+          <p><mark class="score-gap">待验 · 长时间连续识别的峰值内存和功耗尚未测量。</mark></p>
+        </dd>
+      </div>
+      <div>
+        <dt>桌面语言接入 <span>20 / 20</span></dt>
+        <dd>
+          <p>在 ARM64 Mac 上分四组读取同一张三行混排图。C 与 C++、Python 与 Dart、桌面 JVM 上的 Java 与 Kotlin，以及 Swift 均返回一致的文字。</p>
+        </dd>
+      </div>
+      <div>
+        <dt>移动设备验证 <span>5 / 20</span></dt>
+        <dd>
+          <p>iOS 组件已通过模拟器和真机 SDK 编译链接。Android 与 HarmonyOS 已编译桥接代码，仍需在设备上运行。</p>
+          <p><mark class="score-gap">待验 · iOS 真机选图与识别。</mark></p>
+          <p><mark class="score-gap">待验 · Android 真机断网识别。</mark></p>
+          <p><mark class="score-gap">待验 · HarmonyOS 真机断网识别。</mark></p>
+        </dd>
+      </div>
+      <div>
+        <dt>分发与跨平台运行 <span>10 / 20</span></dt>
+        <dd>
+          <p>12 项发布流程测试通过。MacOS ARM64 发布包解压后能完成 8 张样图的识别。</p>
+          <p><mark class="score-gap">待验 · Linux 原生环境加载动态库并识别图片。</mark></p>
+          <p><mark class="score-gap">待验 · Windows 原生环境加载动态库并识别图片。</mark></p>
+        </dd>
+      </div>
+    </dl>
+    <p class="score-links"><a href="https://github.com/JobsKits/JobsOCR/blob/main/README.md#verification" target="_blank" rel="noopener">各平台验证范围 ↗</a><a href="https://github.com/JobsKits/JobsOCR/tree/main/测试" target="_blank" rel="noopener">接口测试与绑定回归 ↗</a></p>
+  </section>
 </main>
-<footer class="wrap" id="bottom"><a class="brand" href="#top"><span class="mark" aria-hidden="true">文</span>JobsOCR</a><span>代码 Apache-2.0</span><a href="https://github.com/datalab-to/indra">算法参考 Indra ↗</a><a href="https://huggingface.co/datalab-to/indra-ocr/blob/bd02167fdf2005a19962cc15188f8496a2c87d3b/LICENSE">模型许可 ↗</a></footer>
+<footer class="wrap" id="bottom"><a class="brand" href="#top"><span class="mark" aria-hidden="true">文</span>JobsOCR</a><span>代码 Apache-2.0</span><a href="https://github.com/datalab-to/indra" target="_blank" rel="noopener">算法参考 Indra ↗</a><a href="https://huggingface.co/datalab-to/indra-ocr/blob/bd02167fdf2005a19962cc15188f8496a2c87d3b/LICENSE" target="_blank" rel="noopener">模型许可 ↗</a></footer>
 <aside id="jump" hidden><a href="#top" aria-label="回到顶部">↑</a><a href="#bottom" aria-label="到底部">↓</a></aside>
 <div id="notice" role="status"></div>
 </body>

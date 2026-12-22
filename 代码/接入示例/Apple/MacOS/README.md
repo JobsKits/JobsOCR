@@ -67,6 +67,6 @@ xcrun swiftc Sources/OCRPreferences.swift Sources/OCRLine.swift Sources/OCRPrevi
   "$OCR_EXAMPLE_BUILD/contracts" Resources/Translations.json
 ```
 
-2026-11-17 源码从本地归档逐文件校验保全；旧版本已有双架构链接、ARM64桌面GUI35行识别及禁网新进程证据，详见本地 `项目相关报告/历史证据/README.md`。旧记录不代表当前混排算法优化后的完整App重建／真机／Intel执行或完整十语三主题交互已验。源码没有复制另一套识别实现；后续行为以唯一核心及实际宿主回归为准。
+2026-11-17 源码从本地归档逐文件校验保全；旧版本已有双架构链接、ARM64桌面GUI35行识别及禁网新进程证据，详见本地 `.项目相关报告/历史证据/README.md`。旧记录不代表当前混排算法优化后的完整App重建／真机／Intel执行或完整十语三主题交互已验。源码没有复制另一套识别实现；后续行为以唯一核心及实际宿主回归为准。
 
 <a id="🔚" href="#前言">我是有底线的➤点我回到首页</a>

@@ -22,12 +22,12 @@
 
 [**CocoaPods**](https://cocoapods.org/) 示例面向 iOS 15.1+ 和 [**MacOS**](https://www.apple.com/macos/) 14+。两个本地组件共用同一份模型和桥，安装时不编译 [**Rust**](https://www.rust-lang.org/) 内核。
 
+## 一、<span id="install">检查接入示例</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
 | 声明 | 用途 |
 | --- | --- |
 | [JobsRustOCR.podspec](../../../项目代码/JobsRustOCR.podspec) | 编译产品的 Objective-C++ 图片桥，依赖 `onnxruntime-c`，把完整的 `Models/` 和样本放进 `JobsRustOCRResources.bundle`。宿主最终链接 `libjobs_ocr.a` |
 | [JobsOCRExample.podspec](./JobsOCRExample.podspec) | 依赖上面的桥，导出 <u>[**Swift**](https://www.swift.org/)</u> [异步取文本示例](./Core/OCRExample.swift)。只用桥时可省略此组件 |
-
-## 一、<span id="install">检查接入示例</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 在本目录执行。已有 [Podfile](./Podfile) 使用 `:integrate_targets => false`，可独立生成并编译两个平台的依赖工程。需已安装 [**Xcode**](https://developer.apple.com/xcode) 和可用的依赖源。
 

@@ -8,9 +8,10 @@
 <summary>📚 目录（点击展开 / 收起）</summary>
 
 - [🔥 前言](#%E5%89%8D%E8%A8%80)
-- [一、桌面命令行与 Rust](#desktop)
-- [二、通过共享宿主接入](#host)
-- [三、移动宿主和 Apple 桌面端](#apps)
+- [一、按接入对象选择示例](#%E6%8C%89%E6%8E%A5%E5%85%A5%E5%AF%B9%E8%B1%A1%E9%80%89%E6%8B%A9%E7%A4%BA%E4%BE%8B)
+- [二、桌面命令行与 Rust](#desktop)
+- [三、通过共享宿主接入](#host)
+- [四、移动宿主和 Apple 桌面端](#apps)
 
 </details>
 <!-- jobs-toc:end -->
@@ -22,6 +23,8 @@
 > 当前总行数：47（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 所有示例都使用[同一份内核和模型](../项目代码/Core/README.md)。建议先用[中英混排样本](../项目代码/Core/tests/Fixtures/MixedScript/00-OriginalThreeLines.png)核对输出，再换成自己的图片。桌面命令在 JobsOCR 根目录执行。示例只在本机读取图片。
+
+## 一、<span id="按接入对象选择示例">按接入对象选择示例</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 | 接入对象 | 可直接查看的入口 | 示例做了什么 |
 | --- | --- | --- |
@@ -37,7 +40,7 @@
 | Dart、Flutter 原生宿主 | [Dart](./Dart/bin/recognize.dart) | 在隔离线程中通过 FFI 调用共享库 |
 | Python | [Python](./Python/recognize.py) | 用 ctypes 读取结果字典，失败时返回非零退出码 |
 
-## 一、<span id="desktop">桌面命令行与 Rust</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
+## 二、<span id="desktop">桌面命令行与 Rust</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 
 先按[命令行构建说明](../../README.md#mac-linux)准备适配本机的 ONNX Runtime。下文的环境变量均由宿主传入。将 `JOBS_OCR_RUNTIME` 设为可加载的运行时动态库绝对路径，将 `JOBS_ORT_LIBRARY` 设为对应链接库绝对路径。[**MacOS**](https://www.apple.com/macos/) 与 Linux 通常可指向同一个文件。Windows 的链接库使用匹配的导入库，运行时 DLL 由宿主提供。
 
@@ -54,7 +57,7 @@ cargo run --release --locked --manifest-path "$examples/Rust/Cargo.toml" --targe
 
 CLI 包装器可省略最后两个参数，自动使用仓内样本和模型。独立 Rust 工程通过[相对路径](./Rust/Cargo.toml)引用本仓库的核心，[链接配置](./Rust/build.rs)只用于本机示例构建。
 
-## 二、<span id="host">通过共享宿主接入</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
+## 三、<span id="host">通过共享宿主接入</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 
 按[共享宿主构建说明](../项目代码/README.md#host)准备目标系统的宿主动态库，设置 `JOBS_OCR_HOST` 为其绝对路径。请确保宿主库能找到匹配版本的 ONNX Runtime。从上一节沿用 `project`、`examples`、`out`、`image` 和 `models`。
 
@@ -78,7 +81,7 @@ c++ -std=c++17 -I "$project/C" -I "$project/Cpp" "$examples/Cpp/main.cpp" "$JOBS
 "$out/ocr-cpp" "$image" "$models"
 ```
 
-## 三、<span id="apps">移动宿主和 Apple 桌面端</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
+## 四、<span id="apps">移动宿主和 Apple 桌面端</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 
 - **Apple**　按[桥接说明](../../README.md#apple-build)链接内核和运行时，将模型放进 `JobsRustOCRResources.bundle/Models`。手动集成时加入 [OCRExample.swift](./Apple/CocoaPods/Core/OCRExample.swift)，或按[本地组件说明](./Apple/CocoaPods/README.md#host)导入模块。拿到图片数据后调用 `OCRExample.readText(from: data) { result in ... }`。回调在主队列派发，离开页面时处理取消及迟到回调。
 - **Android**　随宿主打包 `libjobsocr_host.so` 和运行时，加入[原生适配器](../项目代码/Android/JobsOCR.java)与 Java 示例。用 `ReadText.submit(worker, image, models)` 获取任务。Kotlin 也可加入扩展，用 `worker.readOcrText(image, models)`。宿主管理线程池，不要在界面线程等待 Future。

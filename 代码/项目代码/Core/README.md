@@ -35,11 +35,11 @@
 
 这是一个可嵌入其它工程、可继续二次开发的 [**Rust**](https://www.rust-lang.org/) 图片 OCR 核心。给它本地图片或像素、本地模型和推理运行时，它返回文字、行框、置信度、布局块与 Markdown。它通过 C ABI 供不同语言调用；不含前端页面、后端服务、账户系统或网络识别接口。
 
+## 一、<span id="scope">能力与边界</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
+
 **灵感与算法参考来自 [Datalab 的 Indra OCR](https://github.com/datalab-to/indra)。感谢原作者开放实现与模型资料。** 本项目重新实现处理管线，复用 Indra 权重，不声称训练了新模型，不代表 Datalab 官方产品。自有代码采用 [Apache-2.0](./LICENSE)；模型采用[独立许可证](./Models/LICENSE)。
 
 本目录是核心唯一源码入口。单独编译算法库时使用 `cargo build --locked --lib`，完整构建和契约测试还需要同级的 [CLI](../CLI/main.rs)。各端安装、编译和宿主接入操作集中在[外层 README](../../../README.md)；本页说明核心本身的实现、合同、亮点和限制。
-
-## 一、<span id="scope">能力与边界</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 
 | 能力 | 当前实现 |
 | --- | --- |
@@ -200,7 +200,7 @@ cargo build --locked --release --bin jobs-ocr
 
 已缓存全部依赖时可增加 `--offline`；`--locked` 保持锁文件，不能承诺未准备依赖的机器可离线首次编译。当前声明最低 Rust1.92，实际验证工具链为1.95。
 
-2026-11-17 按实际 `#[test]` 回执计，30项核心测试通过：`core_contract.rs` 5项（行跨度、像素预算、裁行填充、FFI错误、四分之一旋转），`lm_contract.rs` 6项（NPZ、多类型、回退、重复CTC、纠偏、穷举alignment），`layout_contract.rs` 10项（双栏、聚类、段落、表格转义、大页回退及数字语义），`routing.rs` 9项（前中后遗漏、完整覆盖、横线／噪点过滤、局部裁剪／填充、预算、非法输入与字符范围）。这些测试不加载真实 ORT／模型。本地混排回归记录（`项目相关报告/混排回归/README.md`）另有8张真实推理图片及35行扫描页的前后结果。
+2026-11-17 按实际 `#[test]` 回执计，30项核心测试通过：`core_contract.rs` 5项（行跨度、像素预算、裁行填充、FFI错误、四分之一旋转），`lm_contract.rs` 6项（NPZ、多类型、回退、重复CTC、纠偏、穷举alignment），`layout_contract.rs` 10项（双栏、聚类、段落、表格转义、大页回退及数字语义），`routing.rs` 9项（前中后遗漏、完整覆盖、横线／噪点过滤、局部裁剪／填充、预算、非法输入与字符范围）。这些测试不加载真实 ORT／模型。本地混排回归记录（`.项目相关报告/混排回归/README.md`）另有8张真实推理图片及35行扫描页的前后结果。
 
 同一核心新增的 [mixed_script_e2e.rs](./tests/mixed_script_e2e.rs) 用 [MixedScript 夹具](./tests/Fixtures/MixedScript/expected.json) 检查中文前缀／中段／后缀及英文、代码、数字对照。它需要本地运行时，默认标记 `#[ignore]`，普通 `cargo test` 跳过不算端到端通过。在已设置上述仓外 `CARGO_TARGET_DIR` 的终端中，显式执行：
 
@@ -268,14 +268,14 @@ Apple 的基础文字识别、文档结构识别和扫描界面是不同层次�
 
 ### 8.3、<span id="apple-measurements">两张图片的现有本机对照</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-已有证据来自 2026-11-17 同一 ARM64 MacOS 27.2.1 的顺序测试。Rust 使用已验证的 `0.1.0` 构建、固定 Indra 模型及 ONNX Runtime 1.24.2 CPU（intra2/inter1）；Vision 使用基础 `VNRecognizeTextRequest` accurate、自动语言检测与纠错，实际返回 revision3，并提供简体中文／英文／韩文提示。原基准程序读取系统默认 revision，并未把它硬编码为3，因此在更新系统重跑不保证仍使用同一 revision。本测试没有比较 `RecognizeDocumentsRequest`。本地逐轮汇总见 `项目相关报告/Vision对照/summary.json`。
+已有证据来自 2026-11-17 同一 ARM64 MacOS 27.2.1 的顺序测试。Rust 使用已验证的 `0.1.0` 构建、固定 Indra 模型及 ONNX Runtime 1.24.2 CPU（intra2/inter1）；Vision 使用基础 `VNRecognizeTextRequest` accurate、自动语言检测与纠错，实际返回 revision3，并提供简体中文／英文／韩文提示。原基准程序读取系统默认 revision，并未把它硬编码为3，因此在更新系统重跑不保证仍使用同一 revision。本测试没有比较 `RecognizeDocumentsRequest`。本地逐轮汇总见 `.项目相关报告/Vision对照/summary.json`。
 
 | 输入 | Rust 热中位数 | Vision 热中位数 | 排除首轮后的轮次 |
 | --- | --- | --- | --- |
 | 中文／英文合成 PNG，1600×500 | 52.84ms | 63.01ms；另一新进程59.79ms | 各3次 |
 | 韩文／英文扫描 PNG，1653×2337 | 306.57ms | 362.35ms | 各5次 |
 
-这些是外层墙钟时间，包含图片解码和引擎请求，排除进程启动与写 JSON；双方解码器和内部计算调度不同，不是相同 CPU 预算。Vision 曾出现约33秒首次初始化，另一次新进程首轮约176ms；初始化／缓存状态没有控制，不据此概括正常冷启动。不能将 Rust JSON 内不含全部初始化的 `elapsed_ms` 混入横向耗时比较。本地方法和数据见 `项目相关报告/Vision对照/对照说明.md`。
+这些是外层墙钟时间，包含图片解码和引擎请求，排除进程启动与写 JSON；双方解码器和内部计算调度不同，不是相同 CPU 预算。Vision 曾出现约33秒首次初始化，另一次新进程首轮约176ms；初始化／缓存状态没有控制，不据此概括正常冷启动。不能将 Rust JSON 内不含全部初始化的 `elapsed_ms` 混入横向耗时比较。本地方法和数据见 `.项目相关报告/Vision对照/对照说明.md`。
 
 以下是修正前的对照基线，合成图一行原文为 `跨平台：iOS Android HarmonyOS`：
 
@@ -286,7 +286,7 @@ Apple 的基础文字识别、文档结构识别和扫描界面是不同层次�
 
 同日修正路由后，当前Rust核心输出 `跨平台： iOS Android HarmonyOS`，已恢复中文前缀与原英文大小写；中文中段／后缀也通过合成回归，标点后仍有空格差异。[当前结果与验证范围](../../../README.md#verification)。上述耗时对应旧算法，未重跑Vision性能对比，不能沿用为新核心耗时。
 
-其余两行两者均读出；扫描图两者均返回35行，但没有完整人工标注，顺序和部分文字不同，不能将行数相等、置信度或与原 Python 输出相似度当成准确率。Vision 结果采用简单纵向排序，Rust 采用自己的阅读顺序流程，整段拼接不同也不能直接归结为识字差异。上述数据不外推 iPhone 速度、功耗、峰值内存、一般精度或其它语言。两份本地回执位于 `项目相关报告/Vision对照/` 下的 `rust-chinese.json` 和 `vision-chinese.json`。
+其余两行两者均读出；扫描图两者均返回35行，但没有完整人工标注，顺序和部分文字不同，不能将行数相等、置信度或与原 Python 输出相似度当成准确率。Vision 结果采用简单纵向排序，Rust 采用自己的阅读顺序流程，整段拼接不同也不能直接归结为识字差异。上述数据不外推 iPhone 速度、功耗、峰值内存、一般精度或其它语言。两份本地回执位于 `.项目相关报告/Vision对照/` 下的 `rust-chinese.json` 和 `vision-chinese.json`。
 
 ### 8.4、<span id="apple-choice">这个核心值得保留的理由</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

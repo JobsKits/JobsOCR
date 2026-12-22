@@ -10,22 +10,23 @@
 <summary>📚 目录（点击展开 / 收起）</summary>
 
 - [🔥 前言](#%E5%89%8D%E8%A8%80)
-- [一、源码组织与分发方式](#layout)
-  - [1.1、模块与核心流程](#flow)
-  - [1.2、依赖与运行条件](#versions)
-- [二、共同准备与验证](#prepare)
-- [三、桌面命令行使用](#desktop)
-  - [3.1、MacOS 与 Linux](#mac-linux)
-  - [3.2、Windows](#windows)
-- [四、C／C++ 等原生宿主接入](#c-abi)
-- [五、Apple 原生源码接入](#apple)
-  - [5.1、构建、链接与资源](#apple-build)
-  - [5.2、Objective-C 与 Swift 调用](#apple-call)
-- [六、Android 源码接入](#android)
-- [七、OpenHarmony／HarmonyOS](#harmony)
-- [八、Flutter 与 Web](#flutter-web)
-- [九、验证范围与后续接入终点](#verification)
-- [十、致谢、源码许可与模型边界](#license)
+- [一、识别能力与接入范围](#product-capabilities)
+- [二、源码组织与分发方式](#layout)
+  - [2.1、模块与核心流程](#flow)
+  - [2.2、依赖与运行条件](#versions)
+- [三、共同准备与验证](#prepare)
+- [四、桌面命令行使用](#desktop)
+  - [4.1、MacOS 与 Linux](#mac-linux)
+  - [4.2、Windows](#windows)
+- [五、C／C++ 等原生宿主接入](#c-abi)
+- [六、Apple 原生源码接入](#apple)
+  - [6.1、构建、链接与资源](#apple-build)
+  - [6.2、Objective-C 与 Swift 调用](#apple-call)
+- [七、Android 源码接入](#android)
+- [八、OpenHarmony／HarmonyOS](#harmony)
+- [九、Flutter 与 Web](#flutter-web)
+- [十、验证范围与后续接入终点](#verification)
+- [十一、致谢、源码许可与模型边界](#license)
 
 </details>
 <!-- jobs-toc:end -->
@@ -34,21 +35,26 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：149（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：150（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 JobsOCR 让原生应用在设备上把图片转成可复制的文字，用 [**Rust**](https://www.rust-lang.org/) 实现同一套离线识别管线。宿主负责图片来源、界面、资源与线程管理。
+
+**支持平台**　MacOS ARM64 已实测。Linux、Windows 提供命令行源码，iOS、Android、鸿蒙提供原生接口，移动端真机待验。
+
+## 一、<span id="product-capabilities">识别能力与接入范围</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - **支持平台**　[**MacOS**](https://www.apple.com/macos/) ARM64 已实测离线识别。[**Linux**](https://www.kernel.org/) 和 [**Windows**](https://www.microsoft.com/windows/) 提供命令行源码，尚未在这两个系统上实测推理。
 - **移动端接入**　[**iOS**](https://developer.apple.com/ios/) 15.1+ 的图片桥已编译链接，[**Android**](https://developer.android.com/) 和 [**HarmonyOS**](https://developer.huawei.com/consumer/cn/) 的 ARM64 接口已编译。三端均待真机识别验证。
 - **浏览器**　官网只回放真实样本的识别结果，暂不支持网页端推理。
+
 - 本地识别 PNG、JPEG、BMP、TIFF、WebP 和 RGBA8，准备模型和运行时后可断网使用。
 - 统一输出文本、行框、置信度、布局块与 Markdown。支持中英文混排行的局部复核。
-- [官网](./官网/index.html)可逐行对照[真实样本](./官网/index.html#example)、[接入代码](./官网/index.html#guide)和[数据库与版本](./官网/index.html#database)。[完整三维版构建说明](./官网/README.md)。
+- [官网](./官网/index.html)可逐行对照[真实样本](./官网/index.html#example)、[接入代码](./官网/index.html#guide)和[数据库与版本](./官网/index.html#database)。[工程评分](./官网/index.html#engineering-score)列出五项分值、实测依据与待验项。[完整三维版构建说明](./官网/README.md)。
 - [接入示例](./代码/接入示例/README.md)与平台接口分开维护。设备推理覆盖情况见[验证范围](#verification)。
 
 核心原理、能力、参数、限制、源码结构，以及与 [**Apple Vision**](https://developer.apple.com/documentation/vision) 原生离线 OCR 的详细比较，统一见 [JobsOCR 核心说明](./代码/项目代码/Core/README.md)。本页只说明各端如何使用与接入。**本项目的灵感来自 [Datalab 的 Indra OCR](https://github.com/datalab-to/indra)，感谢原项目贡献者公开算法、模型及评测资料。**
 
-## 一、<span id="layout">源码组织与分发方式</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 二、<span id="layout">源码组织与分发方式</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 ```text
 JobsOCR/
@@ -68,7 +74,7 @@ JobsOCR/
 ├── TODO/TODO.md                 # 待办总述
 ├── 测试/                        # 各端绑定回归
 ├── 发布包/                      # 本机调试与离线安装，Git 忽略
-├── 项目相关报告/                 # 仅本地保留，Finder 隐藏，Git 忽略
+├── .项目相关报告/                 # 仅本地保留，Finder 隐藏，Git 忽略
 └── README.md、LICENSE、NOTICE
 ```
 
@@ -76,7 +82,7 @@ JobsOCR/
 
 模型权重属于上游资产，`ONNX`／`NPZ` 文件不是本项目的编译产物；它们与源码使用不同许可。来源、固定修订和摘要见 [模型清单](./代码/项目代码/Core/Models/manifest.json)及[第三方说明](./代码/项目代码/Core/README.md#models)。可复用的桌面窗口源码保留在[MacOS 示例](./代码/接入示例/Apple/MacOS/README.md)，仍调用同一核心；旧SDK打包器、重复核心副本与机器码不作为源码入口。
 
-### 1.1、<span id="flow">模块与核心流程</span>
+### 2.1、<span id="flow">模块与核心流程</span>
 
 ```mermaid
 flowchart LR
@@ -90,7 +96,7 @@ flowchart LR
 
 无独立服务端。模型引擎在进程内复用，书写结果文件由宿主显式决定。官网只读取静态样本，不调用设备上的文件接口。
 
-### 1.2、<span id="versions">依赖与运行条件</span>
+### 2.2、<span id="versions">依赖与运行条件</span>
 
 | 单元 | 要求与依据 | 用途 |
 | --- | --- | --- |
@@ -101,7 +107,7 @@ flowchart LR
 | 语言绑定 | [Dart 3.7+、ffi 2.2.0](./代码/项目代码/Dart/pubspec.yaml)，[Python 3.10+](./代码/项目代码/Python/jobs_ocr.py) | FFI 或 ctypes 接入 |
 | 官网 | [Three.js 0.180.0、esbuild 0.25.12](./官网/package.json) | 交互图层与静态站点打包 |
 
-## 二、<span id="prepare">共同准备与验证</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 三、<span id="prepare">共同准备与验证</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 需要 Rust 1.92 或更新版本，以及所选平台的链接工具。`Cargo.lock` 固定 Rust 依赖；首次准备依赖可能联网，缓存齐全后可给 Cargo 命令追加 `--offline`。普通识别不下载模型、不访问远端识别服务。需要查看桌面窗口接入时，见[MacOS 源码示例](./代码/接入示例/Apple/MacOS/README.md)；它的主题、语言和结果显示均由宿主管理。
 
@@ -115,9 +121,9 @@ cargo test --locked --manifest-path "$OCR_SOURCE_ROOT/代码/项目代码/Core/C
 
 真实识别还需要匹配本机系统／CPU 的 [**ONNX Runtime**](https://onnxruntime.ai/)。当前核心使用 C API **v17**；这不是运行时产品版本号。参考验证使用 ORT 1.24.2。宿主必须确认 `OrtGetApiBase()->GetApi(17)` 非空，并以实际模型推理验证算子兼容。请从[官方安装说明](https://onnxruntime.ai/docs/install/)准备运行时，保留其许可；它不是本项目自有源码。
 
-## 三、<span id="desktop">桌面命令行使用</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 四、<span id="desktop">桌面命令行使用</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-### 3.1、<span id="mac-linux">MacOS 与 Linux</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+### 4.1、<span id="mac-linux">MacOS 与 Linux</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 在 [**MacOS**](https://www.apple.com/macos/) 或 Linux 本机使用对应架构的动态运行时；MacOS 使用 `.dylib`，Linux 使用 `.so`。将以下两个示例路径替换为实际运行时和图片的绝对路径。从仓根执行：
 
@@ -132,7 +138,7 @@ cargo build --locked --release --bin jobs-ocr --manifest-path "$OCR_SOURCE_ROOT/
 
 Linux 将 `OCR_RUNTIME` 换成完整的 `libonnxruntime.so` 路径，其它命令相同。运行时的伴随动态依赖也须可加载；不能把 Apple 运行时直接用于 Linux。省略最后一个输出文件参数时，成功 JSON 输出到标准输出；失败返回非零退出码，具体原因见错误输出与 JSON 的 `error`。
 
-### 3.2、<span id="windows">Windows</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+### 4.2、<span id="windows">Windows</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 以下示例沿用已做源码检查的 `x86_64-pc-windows-gnu`，要求已准备该 Rust target、GNU／MinGW 链接器和 x64 ORT DLL。在 [**Windows**](https://www.microsoft.com/windows) 的 [**PowerShell**](https://learn.microsoft.com/powershell/) 中从仓根执行；替换实际图片与 DLL 路径：
 
@@ -149,7 +155,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Rust OCR recognition failed' }
 
 DLL 及其依赖必须与进程架构一致。MSVC target 尚须另行验证；GNU 静态库不能直接当作 MSVC 库。本节是目标系统使用说明，当前没有 Windows／Linux 桌面真实推理验收记录。
 
-## 四、<span id="c-abi">C／C++ 等原生宿主接入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 五、<span id="c-abi">C／C++ 等原生宿主接入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 宿主可选[共享绑定构建说明](./代码/项目代码/README.md#host)，使用 [JobsOCRHost.h](./代码/项目代码/C/JobsOCRHost.h) 或 [C++ 自动释放接口](./代码/项目代码/Cpp/JobsOCR.hpp)。Python 也通过该动态库调用 [JobsOCR.recognize_file](./代码/项目代码/Python/jobs_ocr.py)。
 
@@ -179,11 +185,11 @@ jobs_ocr_string_free(result);
 
 API 在工作线程开始前串行安装，ORT 必须保持加载到进程结束。识别返回的 JSON 由 Rust 分配，恰好调用一次 `jobs_ocr_string_free`，禁止用宿主 `free/delete`。版本静态字符串不释放。RGBA 输入须为真实 RGBA8，包含准确 `stride`；相机 YUV／BGRA、透明预乘图片先在宿主转换。核心串行复用模型引擎；工作队列调用识别，UI 线程显示结果。取消为阶段边界的合作式取消，宿主还须忽略旧任务迟到结果。参数及完整合同见[核心说明](./代码/项目代码/Core/README.md)。
 
-## 五、<span id="apple">Apple 原生源码接入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 六、<span id="apple">Apple 原生源码接入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 按任务选择 [iOS 选图回调](./代码/接入示例/Apple/iOS/ReadPhoto.swift)、[桌面窗口](./代码/接入示例/Apple/MacOS/README.md)或[本地组件接入](./代码/接入示例/Apple/CocoaPods/README.md)。[**CocoaPods**](https://cocoapods.org/) 方案会编译图片桥并复制样本与完整模型目录，宿主只需另行构建和链接核心静态库。手动集成时按下文设置。
 
-### 5.1、<span id="apple-build">构建、链接与资源</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+### 6.1、<span id="apple-build">构建、链接与资源</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 仓内 [Apple 桥接源码](./代码/项目代码/Apple/) 为 [**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html)／<u>[**Swift**](https://www.swift.org/)</u> 提供图片解码、后台队列、取消与 JSON 所有权管理。它不依赖系统 OCR。用 [**Xcode**](https://developer.apple.com/xcode/) 准备对应 Apple 工具链；参考 ORT 1.24.2 的最低系统为 iOS 15.1／MacOS 14。示例只生成 ARM64 iOS 真机所需的本地库，不创建 SDK 包：
 
@@ -201,7 +207,7 @@ cargo rustc --locked --release --lib --crate-type staticlib --target aarch64-app
 - 将 `代码/项目代码/Apple/Resource/JobsRustOCRResources.bundle` 复制到仓外宿主构建目录，将唯一的 `代码/项目代码/Core/Models` 整目录复制进该 bundle 的 `Models/`，随后以完整 bundle 加入 App 的 Copy Bundle Resources；不要只把模型散放 App 根目录。仓内只保留轻量模板，缺少模型时桥接会返回明确错误。
 - 随最终宿主携带根 `LICENSE`／`NOTICE`、模型许可证及使用到的 ORT／Rust 依赖许可。不要将这些本地组装资源、库或 App 回写源码仓。
 
-### 5.2、<span id="apple-call">Objective-C 与 Swift 调用</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+### 6.2、<span id="apple-call">Objective-C 与 Swift 调用</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 Objective-C 导入 `JobsRustOCR.h`，图片数据直接使用后台解码入口；完成回调在主队列：
 
@@ -229,7 +235,7 @@ JobsRustOCR.recognize(data: imageData) { result, error in
 
 离开页面或开始新任务时调用 `JobsRustOCR.cancel()`，宿主再按自身请求代次过滤迟到回调。桥接将图片统一到白底、朝上、最长边 2400 的像素图；其输出坐标属于这张标准化图，显示框时按实际图片布局缩放。核心文件接口输出原输入图坐标，两者不要混用。相机、照片权限与多页组织由宿主实现。
 
-## 六、<span id="android">Android 源码接入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 七、<span id="android">Android 源码接入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 准备已有 [**Android NDK**](https://developer.android.com/ndk) 和 Rust `aarch64-linux-android` target。下面的 `OCR_ANDROID_CLANG` 为用户选择的 `aarch64-linux-android<API>-clang` 完整路径，API 与宿主 minSdk、Rust、ORT 对齐；参考验收采用 NDK r28c／API24：
 
@@ -242,7 +248,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$OCR_ANDROID_CLANG" cargo rustc --loc
 
 将本地产生的 `.so` 与匹配 ORT 放宿主 ARM64 原生库目录，通过 JNI 管理像素／路径／工作队列及 JSON 释放；模型从 assets 准备到实际可读文件目录后再传入核心。[Java 入口](./代码/项目代码/Android/JobsOCR.java)与 [JNI](./代码/项目代码/Android/JobsOCRJNI.cpp) 通过[共享宿主库](./代码/项目代码/README.md#host)接入。采用随仓 JNI 时，上一段改用 `--crate-type staticlib`，随后传入该静态库构建 `libjobsocr_host.so`。已有 ARM64 桥接编译、桌面 JVM 真图和此前的核心链接验证，Android App 实机推理待验。Android 16KiB 内存页兼容还须同时检查宿主、ORT 及全部原生依赖，不能只看本核心。
 
-## 七、<span id="harmony">OpenHarmony／HarmonyOS</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 八、<span id="harmony">OpenHarmony／HarmonyOS</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 现有源码检查使用 Rust `aarch64-unknown-linux-ohos`，完整链接须有目标系统的 clang、sysroot 及可提供 ORT C API v17 的原生运行时，参考 [Rust 官方目标说明](https://doc.rust-lang.org/rustc/platform-support/openharmony.html)。它不等于任意 HarmonyOS SDK／设备均已兼容。已有工具链下可从仓根执行以下待目标系统验收的构建：
 
@@ -258,15 +264,15 @@ CARGO_ENCODED_RUSTFLAGS="$(printf '%s\037%s\037%s\037%s' '-C' 'link-arg=--target
 
 ArkTS 使用 [Native API 模块](./代码/项目代码/HarmonyOS/JobsOCRModule.cpp)和[类型声明](./代码/项目代码/HarmonyOS/index.d.ts)。采用随仓模块时，上一段改用 `--crate-type staticlib`，使用 OHOS 工具链编译[共享宿主库](./代码/项目代码/README.md#host)。已完成 ARM64 桥接目标文件编译，完整 HAP 和设备推理待验。系统 MindSpore Lite 不能直接作为 ORT API 表注入，改后端需要新增实现与数值回归。
 
-## 八、<span id="flutter-web">Flutter 与 Web</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 九、<span id="flutter-web">Flutter 与 Web</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 [**Flutter**](https://flutter.dev/) iOS 可通过 MethodChannel 调用上述 Apple 源码桥接；既有 Jobs Flutter Demo 自带核心源码与插件，模拟器曾完成同图真实识别，具体状态见[验证范围](#verification)。它是外部宿主，不属于本核心目录；使用其现有源码入口，不依赖本机 OCR 旧产物路径。新宿主也可自行用 [**Dart FFI**](https://dart.dev/interop/c-interop) 接 C ABI，但须固定原生缓冲生命周期、后台执行并归还 Rust 字符串。
 
 [Dart FFI](./代码/项目代码/Dart/lib/jobs_ocr.dart) 通过宿主提供的 `DynamicLibrary` 工作。桌面 Dart 已做真实图片测试，Flutter 移动端需要独立构建共享库并配置资源。Web／WASM 当前没有实现或验证；浏览器不能加载本机动态库，不能把 Rust 跨平台源码等同于已经支持网页。
 
-## 九、<span id="verification">验证范围与后续接入终点</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 十、<span id="verification">验证范围与后续接入终点</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-> 历史证据与当前编译结果分开记录。完整本地盘点见 `项目相关报告/README.md`，该目录不随源码分发。
+> 历史证据与当前编译结果分开记录。完整本地盘点见 `.项目相关报告/README.md`，该目录不随源码分发。
 
 | 平台 | 已有证据 | 尚需验证 |
 | --- | --- | --- |
@@ -281,7 +287,7 @@ ArkTS 使用 [Native API 模块](./代码/项目代码/HarmonyOS/JobsOCRModule.c
 
 新增宿主应记录模型摘要、运行时、系统／架构、实际图片与结果，至少验证断网冷启动、真实识别、空结果、错误、取消与迟到回调。构建通过不代替运行，少量样本也不代表全部语言准确率。需要界面时，由宿主提供自己的主题、多语言、空态与重试。
 
-## 十、<span id="license">致谢、源码许可与模型边界</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## 十一、<span id="license">致谢、源码许可与模型边界</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 Rust 实现参考 [**Indra OCR**](https://github.com/datalab-to/indra) 的检测、裁行、识别和文字解码流程，项目与 Datalab 无隶属关系，也不表示得到官方背书。自有源码采用 [Apache-2.0](./LICENSE)，保留[来源声明](./NOTICE)。
 

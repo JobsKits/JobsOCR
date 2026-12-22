@@ -1,3 +1,9 @@
+【文件说明】
+本文件记录 JobsOCR 的技术来源和第三方署名，供接入或分发时查阅。
+JobsOCR 参考 Datalab 的 Indra OCR，用 Rust 独立实现了相关算法。
+下文还列出模型权重、语言模型数据、ONNX Runtime 和韩文样张的来源与许可。
+具体使用和分发条件请查阅项目及各项资源随附的许可证。
+
 Jobs Rust OCR
 Copyright 2026 Jobs
 

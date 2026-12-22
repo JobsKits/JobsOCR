@@ -1,11 +1,11 @@
 import {build} from 'esbuild'
-import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises'
+import {copyFile, mkdir, readFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
 
 const site = fileURLToPath(new URL('.', import.meta.url))
-const output = join(site, 'Dist')
+const output = join(site, '..', 'Build', 'WebsiteAssets')
 const read = path => readFile(join(site, path), 'utf8')
 const sample = await readFile(join(site, 'sample.png'))
 const original = await readFile(join(site, '../代码/项目代码/Core/tests/Fixtures/MixedScript/00-OriginalThreeLines.png'))
@@ -14,7 +14,7 @@ const lines = JSON.parse(await read('sample-lines.json'))
 const viewer = await read('viewer.js')
 assert.equal(lines.length, 3)
 // Only the replay data ships with the site. Check the full local receipt when available.
-const receipt = await read('../项目相关报告/混排回归/After/00-OriginalThreeLines.json').catch(error => {
+const receipt = await read('../.项目相关报告/混排回归/After/00-OriginalThreeLines.json').catch(error => {
   if (error.code !== 'ENOENT') throw error
   return null
 })
@@ -34,14 +34,33 @@ await build({
   entryPoints: ['scene.js'],
   bundle: true,
   minify: true,
-  outfile: 'Dist/scene.js',
+  outfile: join(output, 'scene.js'),
   target: 'es2021'
 })
 const html = await read('index.html')
 assert(html.includes('</head>'))
-await writeFile(join(output, 'index.html'), html.replace('</head>', '  <script src="./scene.js" defer></script>\n</head>'))
-for (const file of ['viewer.js', 'style.css', 'sample.png']) {
-  await copyFile(join(site,file), join(output,file))
+for (const [tag] of html.matchAll(/<a\b[^>]*>/gi)) {
+  if (!/\shref\s*=\s*["'](?:https?:)?\/\//i.test(tag) || /\sdownload\b/i.test(tag)) continue
+  assert.match(tag, /\starget\s*=\s*["']_blank["']/i)
+  const rel = tag.match(/\srel\s*=\s*["']([^"']*)["']/i)?.[1].toLowerCase().split(/\s+/) ?? []
+  assert(rel.includes('noopener') && !rel.includes('opener'), tag)
 }
+// 标题、跳转顺序与公开分数在本地构建和发布时一起核对。
+const nav = html.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)[1]
+const links = [...nav.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map(match => match.slice(1))
+const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)]
+assert.deepEqual(links, sections.map(([, id, body]) => [id, body.match(/<h2\b[^>]*>([^<]+)<\/h2>/)[1]]))
+const scores = sections.find(([, id]) => id === 'engineering-score')[2]
+const rows = [...scores.matchAll(/<dt>[^<]+<span>(\d+) \/ 20<\/span><\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)]
+assert.equal(rows.length, 5)
+const points = rows.map(([, value, body]) => {
+  const gaps = body.match(/<mark class="score-gap">待验/g)?.length ?? 0
+  assert.equal(Number(value), 20 - 5 * gaps)
+  return Number(value)
+})
+const total = points.reduce((sum, value) => sum + value, 0)
+assert(scores.includes('<strong>' + total + '</strong> / 100'))
+assert(scores.includes(points.join(' + ') + ' = ' + total))
+assert(scores.includes('20 项，' + total / 5 + ' 项通过，<mark class="score-gap">' + (100 - total) / 5 + ' 项待验'))
 await copyFile(join(site,'node_modules/three/LICENSE'), join(output,'THREE-LICENSE.txt'))
 console.log('Built JobsOCR site with 3 verified OCR lines')

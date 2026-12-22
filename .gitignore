@@ -6,6 +6,7 @@
 **/*.partial
 **/.build*/
 **/build/
+/Build/WebsiteAssets/
 **/DerivedData/
 # 静态库、动态库与编译器中间文件按目标平台重建。
 **/*.a
@@ -46,6 +47,7 @@ __pycache__/
 **/.dart_tool/
 
 # 各级项目报告仅保留在本机，含接入示例和内嵌依赖。
+.项目相关报告/
 项目相关报告/
 
 # 示例安装后生成的依赖和工作区，保留 Podfile 与规格文件。
