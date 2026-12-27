@@ -1,0 +1,17 @@
+load("//Bazel/OCR:defs.bzl", "jobs_ocr_ios")
+
+jobs_ocr_ios(
+    srcs = [
+        "//Bazel/OCR:BuildRustOCR.command",
+        "//Bazel/OCR:ONNXRuntime.json",
+        "代码/项目代码/C/JobsOCRCore.h",
+        "代码/项目代码/CLI/main.rs",
+        "代码/项目代码/Core/Cargo.toml",
+        "代码/项目代码/Core/Cargo.lock",
+        "代码/项目代码/Core/LICENSE",
+        "代码/项目代码/Core/NOTICE",
+    ] + glob([
+        "代码/项目代码/Core/src/**",
+        "代码/项目代码/Core/tests/**",
+    ]),
+)

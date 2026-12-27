@@ -18,7 +18,7 @@ if (CSS.supports('transform-style', 'preserve-3d') && CSS.supports('perspective'
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     renderer.setSize(w,h)
-    stack.position.y = h * .035
+    stack.position.y = -h * .05
     stack.rotation.set(-pitch, -.08, turn, 'XYZ')
     stack.scale.setScalar(scale)
     selected.forEach((n, i) => objects[n].position.set(0,0,depth[i]))

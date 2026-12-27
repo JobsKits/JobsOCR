@@ -5,22 +5,26 @@ const toggles = Array.from(document.querySelectorAll('[data-step]'))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const clamp = (x, low, high) => Math.min(high, Math.max(low, x))
 let step = 1
-let pitch = .83
-let turn = .28
+let pitch = .72
+let turn = .19
 let drag
+let replayTimer
+let picked = 0
+const sample = JSON.parse(find('sample-data').textContent)
+const {lines} = sample
 let renderLayers
 let onScreen = true
 
 function draw() {
   const w = stage.clientWidth, h = stage.clientHeight
-  const scale = Math.min(w / 532, h / 462)
+  const scale = Math.min(w / 530, h / 510)
   const selected = [0, 1, 2].filter(i => i !== step)
   selected.push(step)
-  const depth = [-104, 0, 104]
+  const depth = [-102, 0, 102]
   for (const [i, n] of selected.entries()) {
     const sheet = sheets[n]
     sheet.classList.toggle('selected', n === step)
-    sheet.style.opacity = i === 2 ? 1 : .99
+    sheet.inert = n !== step
     sheet.style.zIndex = i + 1
     sheet.style.setProperty('--y', (-depth[i] * scale * Math.sin(pitch)) + 'px')
     sheet.style.setProperty('--scale', scale)
@@ -28,32 +32,79 @@ function draw() {
     sheet.style.setProperty('--turn', -turn + 'rad')
     toggles[n].setAttribute('aria-pressed', n === step)
   }
-  find('current').textContent = ['原始像素', '行框定位', '文本输出'][step]
+  const current = ['01 / 原图', '02 / 行框', '03 / 文字'][step]
+  if (find('current').textContent !== current) find('current').textContent = current
   renderLayers?.({selected, pitch, turn, scale, depth, w, h})
 }
 
-function reset() { pitch = .83; turn = .28; draw() }
-find('reset').onclick = reset
-toggles.forEach((button, n) => {
-  button.onclick = () => { step = n; draw() }
-})
+function reset() {
+  pitch = .72
+  turn = .19
+  draw()
+}
+
+function stopReplay() {
+  clearTimeout(replayTimer)
+  replayTimer = undefined
+  find('replay').firstChild.textContent = reduced.matches ? '下一层' : '回放识别过程 '
+  find('replay').lastElementChild.textContent = '▶'
+}
+
+function selectLayer(n) {
+  stopReplay()
+  step = n
+  draw()
+}
+
+find('replay').onclick = () => {
+  if (replayTimer !== undefined) return stopReplay()
+  const bounds = find('demo').getBoundingClientRect()
+  if (bounds.bottom > innerHeight || bounds.top < 0) {
+    find('demo').scrollIntoView({block: 'center', behavior: 'instant'})
+  }
+  if (reduced.matches) return selectLayer((step + 1) % sheets.length)
+  find('replay').firstChild.textContent = '停止回放 '
+  find('replay').lastElementChild.textContent = '■'
+  step = 0
+  reset()
+  const advance = () => {
+    step++
+    draw()
+    if (step === sheets.length - 1) stopReplay()
+    else replayTimer = setTimeout(advance, 1150)
+  }
+  replayTimer = setTimeout(advance, 950)
+}
+
+find('reset').onclick = () => { stopReplay(); reset() }
+toggles.forEach((button, n) => { button.onclick = () => selectLayer(n) })
 stage.onpointerdown = event => {
   if (!event.isPrimary || event.button !== 0) return
+  stopReplay()
   drag = {x: event.clientX, y: event.clientY, turn, pitch, id: event.pointerId}
-  stage.setPointerCapture(event.pointerId)
 }
 stage.onpointermove = event => {
   if (drag?.id !== event.pointerId) return
-  turn = clamp(drag.turn + (event.clientX - drag.x) / 270, -.5, .5)
-  pitch = clamp(drag.pitch + (event.clientY - drag.y) / 230, .35, 1.1)
+  const dx = event.clientX - drag.x, dy = event.clientY - drag.y
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) < 5) return
+    // Taking capture only for a drag preserves a real click on the projected row.
+    drag.moved = true
+    stage.setPointerCapture(event.pointerId)
+  }
+  turn = clamp(drag.turn + dx / 270, -.5, .5)
+  pitch = clamp(drag.pitch + dy / 230, .35, 1.1)
   draw()
 }
-stage.onlostpointercapture = () => { drag = null }
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) {
+  stage.addEventListener(event, e => { if (e.pointerId === drag?.id) drag = null })
+}
 stage.onkeydown = event => {
   const offsets = {ArrowLeft: [-.08, 0], ArrowRight: [.08, 0], ArrowUp: [0, -.08], ArrowDown: [0, .08]}
-  if (event.key === 'Enter') return reset()
+  if (event.key === 'Enter' && event.target === stage) return find('reset').click()
   if (!offsets[event.key]) return
   event.preventDefault()
+  stopReplay()
   const [x, y] = offsets[event.key]
   turn = clamp(turn + x, -.5, .5)
   pitch = clamp(pitch + y, .35, 1.1)
@@ -61,38 +112,84 @@ stage.onkeydown = event => {
 }
 
 function pause() {
+  if (document.hidden || reduced.matches || !onScreen) stopReplay()
   stage.classList.toggle('paused', !onScreen || document.hidden || reduced.matches)
 }
 document.addEventListener('visibilitychange', pause)
-reduced.addEventListener('change', pause)
+reduced.addEventListener('change', () => { stopReplay(); pause() })
 new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; pause() }).observe(stage)
 new ResizeObserver(draw).observe(stage)
 draw()
-
-// Replay the original response, including the extra space after the colon.
-const lines = [
-  {text: "离线文字识别 Rust 核心", bbox: [62.47075,73.253334,537.5293,115.11505], confidence: .9844924},
-  {text: "跨平台： iOS Android HarmonyOS", bbox: [56.301334,218.79237,749.94867,260.11682], confidence: .98024917},
-  {text: "Jobs OCR 2026", bbox: [60.587574,365.954,389.41245,399.53687], confidence: .98432785}
-]
-function paintLine(n) {
-  const [x, y, x2, y2] = lines[n].bbox
-  Object.assign(find('bounds').style, {
-    left: (x - 8) / 16 + '%', top: (y - 8) / 5 + '%',
-    width: (x2 - x + 16) / 16 + '%', height: (y2 - y + 16) / 5 + '%'
-  })
-  find('coordinate').textContent = '行 ' + (n+1) + '  ·  [' + lines[n].bbox.map(Math.round).join(', ') + '] px'
-  Array.from(find('lines').children).forEach((el, i) => el.setAttribute('aria-pressed', n === i))
+pause()
+if (location.protocol === 'file:' && !document.querySelector('script[src="./scene.js"]')) {
+  // The Pages exporter inserts its own bundle. Local files can use the same build.
+  const bundle = document.createElement('script')
+  bundle.src = '../Build/WebsiteAssets/scene.js'
+  document.head.append(bundle)
 }
+
+const rows = []
+const percent = line => (line.confidence * 100).toFixed(2) + '%'
+function paintLine(n) {
+  stopReplay()
+  picked = n
+  const line = lines[n]
+  const coordinate = '[' + line.bbox.map(Math.round).join(', ') + '] px'
+  find('coordinate').textContent = '行 ' + (n + 1) + '  ·  ' + coordinate
+  find('picked').textContent = line.text
+  const bounds = document.createElement('span')
+  bounds.textContent = coordinate
+  find('metrics').replaceChildren('第 ' + (n + 1) + ' 行 · 置信度 ' + percent(line) + '  ', bounds)
+  rows.forEach((group, i) => group.forEach(button => button.setAttribute('aria-pressed', n === i)))
+}
+
+// The stack shows the left half of this image. Coordinates always use full pixels.
+const crops = sheets.map(sheet => sheet.querySelector('.crop'))
 lines.forEach((line, n) => {
-  const button = document.createElement('button')
-  const score = document.createElement('small')
-  score.textContent = (line.confidence * 100).toFixed(2) + '%'
-  button.append(line.text, score)
-  button.onclick = () => paintLine(n)
-  find('lines').append(button)
+  const buttons = []
+  const [x, y, x2, y2] = line.bbox
+  const center = (y + y2) / 2
+  for (const container of [...crops, find('page'), find('lines')]) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.dataset.row = n
+    button.setAttribute('aria-label', '第 ' + (n + 1) + ' 行，' + line.text + '，置信度 ' + percent(line))
+    if (container === find('lines')) {
+      const score = document.createElement('small')
+      score.textContent = percent(line)
+      button.append(line.text, score)
+    } else {
+      button.className = 'region'
+      button.style.top = center / sample.height * 100 + '%'
+      if (container === crops[2]) {
+        button.textContent = line.text
+      } else {
+        const box = document.createElement('span')
+        const viewWidth = container === find('page') ? sample.width : sample.width / 2
+        Object.assign(box.style, {
+          left: (x - 8) / viewWidth * 100 + '%',
+          width: (x2 - x + 16) / viewWidth * 100 + '%',
+          height: (y2 - y + 16) / (sample.height * .28) * 100 + '%'
+        })
+        button.append(box)
+      }
+    }
+    button.onclick = () => paintLine(n)
+    container.append(button)
+    buttons.push(button)
+  }
+  rows.push(buttons)
 })
 paintLine(0)
+
+const formats = [...find('formats').querySelectorAll('button')]
+function setFormat(name) {
+  find('payload').textContent = name === 'json' ? JSON.stringify(sample, null, 2) : sample[name]
+  find('payload').parentElement.scrollTop = 0
+  formats.forEach(button => button.setAttribute('aria-pressed', button.dataset.format === name))
+}
+formats.forEach(button => { button.onclick = () => setFormat(button.dataset.format) })
+setFormat('text')
 
 const platforms = [
   ['命令行', 'MacOS 与 Linux', '下载对应平台包或编译 jobs-ocr。将三个变量分别指向运行时动态库、模型目录和图片。示例使用 POSIX 终端，省略输出文件可直接查看结果。', 'CLI/main.rs', 'Shell',
@@ -103,7 +200,7 @@ if ($LASTEXITCODE -ne 0) { throw 'JobsOCR failed' }
 Get-Content .\result.json -Raw -Encoding UTF8 | ConvertFrom-Json | Select-Object -ExpandProperty text`],
   ['C / C++', '原生宿主', '用 CMake 将 Rust 静态库和同架构的 ONNX Runtime 链接成 jobsocr_host。C++ 用智能指针自动释放结果，C 调用者每次取得 JSON 后需显式释放一次。', 'C/JobsOCRHost.h · Cpp/JobsOCR.hpp', 'C++17',
    '#include <cstdio>\n#include "JobsOCR.hpp"\nauto result = jobs_ocr::recognizeFile(image, models);\nif (result) {\n    std::puts(result.get());\n}'],
-  ['Apple', 'iOS 与 MacOS', '将 Objective-C++ 图片桥编入宿主，Swift 导入公开头。把模型放入 JobsRustOCRResources.bundle。后台识别完成后在主队列接收结果。', 'Apple/Core/JobsRustOCR', 'Swift',
+  ['Apple', 'iOS 与 MacOS', 'iOS 在 JobsOCR 根目录执行 ./bazelw build //:ocr_ios，链接已含 ONNX Runtime 的 JobsOCRCore.xcframework。MacOS 单独编译静态库。两端均将 Objective-C++ 图片桥编入宿主，Swift 导入公开头，把模型放入 JobsRustOCRResources.bundle。后台识别完成后在主队列接收结果。', 'Apple/Core/JobsRustOCR', 'Swift',
    'JobsRustOCR.recognize(data: imageData) { result, error in\n    guard error == nil, let result else { return }\n    print(result["text"] as? String ?? "")\n}'],
   ['Android', 'Java 与 Kotlin', '为每个 ABI 编译 JNI，打包时保留原生方法名。模型须解包到可读取的应用目录。已检查 ARM64 桥接编译，设备推理待验。', 'Android/JobsOCR.java', 'Java',
    'import com.jobs.ocr.JobsOCR;\n\nString json = JobsOCR.recognizeFile(image, models);'],
@@ -134,8 +231,12 @@ activate(0)
 let noticeTimer
 document.querySelectorAll('[data-copy]').forEach(button => {
   button.onclick = async () => {
-    const code = button.dataset.copy === 'code'
-    const text = code ? find('snippet').textContent : lines.map(line => line.text).join('\n')
+    const text = {
+      code: find('snippet').textContent,
+      plain: sample.text,
+      line: lines[picked].text,
+      export: find('payload').textContent
+    }[button.dataset.copy]
     try {
       await navigator.clipboard.writeText(text)
       find('notice').textContent = '已复制'

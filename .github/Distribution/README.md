@@ -19,7 +19,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：22（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：23（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 使用 [JobsOCR 源码](../../代码/项目代码/Core/README.md)构建命令行程序和 C 静态库。按机器架构选择[制品清单](./assets.json)中的压缩包，先比对同版本的 `SHA256SUMS`，再解压到新目录。
 
@@ -56,7 +56,9 @@ node .github/Distribution/build.mjs "发布包/本机验证-$(date +%Y%m%d-%H%M%
 
 ## 三、<span id="release">发布条件</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-[持续集成](../workflows/CI.yml)在分支推送、拉取请求和手动触发时编译并验收，默认不读取模型、也不安装推理运行时。普通检查使用只读仓库权限。独立 JobsOCR 仓库推送版本标签或对同一提交的已有版本标签手动运行[发布流程](../workflows/Release.yml)，两个原生任务均通过后才进入[附件核对](./release.mjs)。名称、完整性和摘要检查通过后创建发布草稿，公开前再次复核。
+[持续集成](../workflows/CI.yml)在分支推送、拉取请求和手动触发时使用只读权限。两个桌面构建任务默认不读取模型、不安装推理运行时。独立的 [iOS 构建](../../README.md#bazel-ios)使用 [**Bazel**](https://bazel.build/) 和校验过的 ORT，执行[三架构链接检查](./verify-ios.rb)，不将移动端库加入发布包。
+
+独立 JobsOCR 仓库推送版本标签或对同一提交的已有版本标签手动运行[发布流程](../workflows/Release.yml)，桌面验收和 iOS 检查均通过后才进入[附件核对](./release.mjs)。名称、完整性和摘要检查通过后创建发布草稿，公开前再次复核。
 
 本机验收覆盖 macOS ARM64 的压缩包、接口压测和实际混排识别。Linux x86_64 已做 Rust 目标检查，原生链接、运行及完整双包发布仍需对应的托管任务验收。
 

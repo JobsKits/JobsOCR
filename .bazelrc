@@ -1,0 +1,15 @@
+common --enable_bzlmod
+common --incompatible_autoload_externally=
+build --symlink_prefix=/
+build --action_env=PATH
+build --action_env=HOME
+build --action_env=DEVELOPER_DIR
+build --action_env=RUSTUP_TOOLCHAIN
+build --action_env=RUSTUP_HOME
+build --action_env=CARGO_HOME
+build --action_env=JOBS_OCR_ORT_ARCHIVE
+build --action_env=JOBS_OCR_CARGO_TARGET_DIR
+build --action_env=JOBS_OCR_OFFLINE
+build --action_env=LC_ALL
+build --action_env=LANG
+build --action_env=LC_COLLATE

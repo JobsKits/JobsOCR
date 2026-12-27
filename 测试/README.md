@@ -9,6 +9,7 @@
 
 - [🔥 前言](#%E5%89%8D%E8%A8%80)
 - [一、新增语言绑定的回归](#bindings)
+- [二、官网互动演示](#demo)
 
 </details>
 <!-- jobs-toc:end -->
@@ -17,9 +18,9 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：22（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：23（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
-这里汇总 JobsOCR 识别、混排和各语言接口的回归检查。
+这里汇总 JobsOCR 识别、混排、各语言接口与[官网回放](#demo)的回归检查。
 
 ## 一、<span id="bindings">新增语言绑定的回归</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 
@@ -52,5 +53,9 @@ java "-Djava.library.path=$JOBS_OCR_JNI_DIR" -cp "$out" CheckOCR "$image" "$mode
 ```
 
 桌面 JVM 测试只覆盖参数、路径转换和核心调用。Android 与 HarmonyOS 须分别通过目标 SDK 构建、整机链接和真机验证。
+
+## 二、<span id="demo">官网互动演示</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
+
+在产品根目录按[构建说明](../官网/README.md#verification)安装依赖，运行 `npm --prefix 官网 test`。[浏览器回归](./官网/demo.mjs)在临时目录导出静态站点，拦截请求并仅从本地六份公开资源响应。验证真图行框、选行联动、三种结果格式、按键和触控、视角拖动、减少动态效果及降级。剪贴板使用测试替身。结果只说明网页回放和示例可操作，不计入设备识别或线上部署验收。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

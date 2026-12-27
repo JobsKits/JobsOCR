@@ -75,3 +75,36 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
+
+  ios:
+    name: iOS OCR (Bazel, device and Simulator links)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/Distribution
+            Bazel/OCR
+            代码/项目代码/Core/src
+            代码/项目代码/Core/tests
+            代码/项目代码/C
+            代码/项目代码/CLI
+      - name: Prepare Rust, Xcode and the pinned Bazel version
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          rustc -vV
+          xcodebuild -version
+          ./bazelw --version
+      - name: Build JobsOCRCore with the verified ONNX Runtime
+        shell: bash
+        run: ./bazelw build //:ocr_ios
+      - name: Check the receipt and link the C API on all three targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          products="$(./bazelw info bazel-bin)"
+          ruby .github/Distribution/verify-ios.rb "$products"

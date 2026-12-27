@@ -7,11 +7,13 @@
 
 import Foundation
 #if canImport(JobsRustOCR)
-import JobsRustOCR
+import JobsRustOCR  // 文字识别桥接
 #endif
 
 public enum OCRExample {
+
     public enum RecognitionError: Error {
+
         case missingText
     }
 

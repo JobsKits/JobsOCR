@@ -7,6 +7,51 @@
   <meta name="color-scheme" content="light dark">
   <title>JobsOCR · 离线文字识别</title>
   <link rel="stylesheet" href="./style.css">
+  <script type="application/json" id="sample-data">
+{
+  "ok": true,
+  "version": "0.1.0",
+  "width": 1600,
+  "height": 500,
+  "text": "离线文字识别 Rust 核心\n跨平台： iOS Android HarmonyOS\nJobs OCR 2026",
+  "markdown": "## 离线文字识别 Rust 核心\n\n跨平台： iOS Android HarmonyOS\n\nJobs OCR 2026",
+  "lines": [
+    {
+      "text": "离线文字识别 Rust 核心",
+      "bbox": [
+        62.47075,
+        73.253334,
+        537.5293,
+        115.11505
+      ],
+      "confidence": 0.9844924,
+      "script": "cjk"
+    },
+    {
+      "text": "跨平台： iOS Android HarmonyOS",
+      "bbox": [
+        56.301334,
+        218.79237,
+        749.94867,
+        260.11682
+      ],
+      "confidence": 0.98024917,
+      "script": "cjk"
+    },
+    {
+      "text": "Jobs OCR 2026",
+      "bbox": [
+        60.587574,
+        365.954,
+        389.41245,
+        399.53687
+      ],
+      "confidence": 0.98432785,
+      "script": "base"
+    }
+  ]
+}
+  </script>
   <script src="./viewer.js" defer></script>
 </head>
 <body id="top">
@@ -26,22 +71,32 @@
       <p class="eyebrow"><b></b> RUST / OFFLINE OCR <span>v0.1.0</span></p>
       <h1>图片转文字，<br>就在<span>本机</span>。</h1>
       <p class="lede">把离线识别放进你的应用。准备好本地模型和运行时，断网也能从图片中提取文字、行框和段落。</p>
-      <div class="actions"><a class="button" href="#example">看识别效果 <span aria-hidden="true">↘</span></a><a class="guide" href="#guide">接入我的应用 <span aria-hidden="true">→</span></a></div>
+      <div class="actions"><button class="button" id="replay" aria-controls="demo">回放识别过程 <span aria-hidden="true">▶</span></button><a class="guide" href="#guide">接入我的应用 <span aria-hidden="true">→</span></a></div>
+      <p class="explain">用真实样本试一试。网页只回放原生识别结果，无需上传图片。</p>
     </div>
-    <figure class="scene" aria-label="从图片到文本的三层结构示意">
-      <div class="scope"><span>FIG 01</span><span id="current">行框定位</span></div>
-      <div id="stage" tabindex="0" aria-label="拖动或用方向键调整图层视角，按回车复位" role="group">
-        <div class="sheet base" aria-hidden="true"><div class="ink">文字 <i>OCR</i></div><div class="stamp">JOBS &nbsp; / &nbsp; SCAN 001</div><div class="barcode"></div></div>
-        <div class="sheet cut" aria-hidden="true"><div class="ink">文字 <i>OCR</i></div><div class="linebox"></div><div class="laser"></div><div class="stamp">01 &nbsp; DETECT</div></div>
-        <div class="sheet result" aria-hidden="true"><div class="ink">文字 <i>OCR</i></div><div class="stamp">02 &nbsp; UTF-8</div><div class="cursor"></div></div>
+    <figure class="scene" id="demo" aria-label="三行真实样本的交互回放">
+      <div class="scope"><span id="current" aria-live="polite">行框定位</span><span>点选行 · 拖动旋转</span></div>
+      <div id="stage" tabindex="0" aria-label="点选任一行，拖动或用方向键调整图层视角，按回车复位" role="group">
+        <div class="sheet base"><div class="crop"><img src="./sample.png" alt="三行混排样图的文字区域" draggable="false"></div><div class="stamp">01 &nbsp; / &nbsp; PNG</div><div class="barcode"></div></div>
+        <div class="sheet cut"><div class="crop"><img src="./sample.png" alt="" draggable="false"></div><div class="laser"></div><div class="stamp">02 &nbsp; / &nbsp; BBOX</div></div>
+        <div class="sheet result"><div class="crop"></div><div class="stamp">03 &nbsp; / &nbsp; UTF-8</div><div class="cursor"></div></div>
       </div>
       <figcaption>
-        <div class="choices" aria-label="选择展示层">
-          <button data-step="0" aria-pressed="false">原图</button>
-          <button data-step="1" aria-pressed="true">行框</button>
-          <button data-step="2" aria-pressed="false">文字</button>
+        <div class="controls">
+          <div class="choices" role="group" aria-label="选择展示层">
+            <button data-step="0" aria-pressed="false">原图</button>
+            <button data-step="1" aria-pressed="true">行框</button>
+            <button data-step="2" aria-pressed="false">文字</button>
+          </div>
+          <button id="reset" aria-label="复位视角">↺ 复位</button>
         </div>
-        <button id="reset" aria-label="复位视角">↺ 复位</button>
+        <div class="inspector">
+          <div aria-live="polite">
+            <strong id="picked"></strong>
+            <p id="metrics"></p>
+          </div>
+          <button data-copy="line">复制此行</button>
+        </div>
       </figcaption>
     </figure>
   </section>
@@ -49,11 +104,11 @@
   <section class="wrap section" id="example">
     <p class="eyebrow">01 / SAMPLE</p>
     <h2>一张图，三行混排文字</h2>
-    <p class="muted">这是 Rust 核心在本机跑出的真实样本。选择一行文字，看它在原图中的位置。网页只回放已保存的结果。</p>
+    <p class="muted">点原图或识别结果中的任一行，对照它在整张图中的位置。<a href="#demo">回到三维视图 ↗</a></p>
     <div class="sample">
       <div class="preview">
         <div class="sub"><span>测试原图</span><span>PNG · 1600 × 500</span></div>
-        <div id="page"><img src="sample.png" alt="中英文混排的三行测试原图" width="1600" height="500"><span id="bounds"></span></div>
+        <div id="page"><img src="./sample.png" alt="中英文混排的三行测试原图" width="1600" height="500"></div>
         <p id="coordinate" aria-live="polite"></p>
       </div>
       <div class="output">
@@ -61,6 +116,17 @@
         <div id="lines"></div>
         <p class="muted">右侧百分比为模型对单行的置信度，无法代表整体准确率。第二行的冒号后多识别了一个空格。</p>
       </div>
+    </div>
+    <div class="export">
+      <div class="sub">
+        <div id="formats" role="group" aria-label="回放结果格式">
+          <button data-format="text" aria-pressed="true">纯文字</button>
+          <button data-format="markdown" aria-pressed="false">Markdown</button>
+          <button data-format="json" aria-pressed="false">JSON 节选</button>
+        </div>
+        <button data-copy="export">复制结果</button>
+      </div>
+      <pre tabindex="0"><code id="payload"></code></pre>
     </div>
   </section>
 

@@ -21,6 +21,8 @@
 - [五、C／C++ 等原生宿主接入](#c-abi)
 - [六、Apple 原生源码接入](#apple)
   - [6.1、构建、链接与资源](#apple-build)
+    - [6.1.1、用 Bazel 同时构建真机和模拟器库](#bazel-ios)
+    - [6.1.2、单独构建静态库与接入图片桥](#jobs-toc-heading-14)
   - [6.2、Objective-C 与 Swift 调用](#apple-call)
 - [七、Android 源码接入](#android)
 - [八、OpenHarmony／HarmonyOS](#harmony)
@@ -35,7 +37,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：153（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：164（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 JobsOCR 让原生应用在设备上把图片转成可复制的文字，用 [**Rust**](https://www.rust-lang.org/) 实现同一套离线识别管线。宿主负责图片来源、界面、资源与线程管理。
 
@@ -45,7 +47,7 @@ JobsOCR 让原生应用在设备上把图片转成可复制的文字，用 [**Ru
 
 - **支持平台**　[**MacOS**](https://www.apple.com/macos/) ARM64 已实测离线识别。[**Windows**](https://www.microsoft.com/windows/) 11 ARM64 虚拟机中，ARM64 原生和 x64 兼容模式均通过 8 张样图测试。[**Linux**](https://www.kernel.org/) 提供命令行源码，原生推理待验。
 - **移动端接入**　[**iOS**](https://developer.apple.com/ios/) 15.1+ 的图片桥已在 iPhone 13 上识别[三行样图](./官网/sample.png)。[**Android**](https://developer.android.com/) 和 [**HarmonyOS**](https://developer.huawei.com/consumer/cn/) 的 ARM64 接口已编译，真机识别待验。
-- **浏览器**　官网只回放真实样本的识别结果，暂不支持网页端推理。
+- **浏览器**　[三维互动演示](./官网/index.html#demo)回放原生引擎的真实样图。点选任一行，可读出文字、坐标与置信度，复制单行或查看纯文字、[**Markdown**](https://markdown.cn) 和 JSON 节选。无需注册、上传或安装模型，暂不支持网页端推理。
 
 - 本地识别 PNG、JPEG、BMP、TIFF、WebP 和 RGBA8，准备模型和运行时后可断网使用。
 - 统一输出文本、行框、置信度、布局块与 Markdown。支持中英文混排行的局部复核。
@@ -58,6 +60,8 @@ JobsOCR 让原生应用在设备上把图片转成可复制的文字，用 [**Ru
 
 ```text
 JobsOCR/
+├── bazelw、MODULE.bazel、BUILD.bazel  # iOS 构建入口与目标
+├── Bazel/OCR/                   # 规则、隔离构建和运行时校验
 ├── 代码/
 │   ├── 项目代码/
 │   │   ├── Core/                # Rust、测试、模型及第三方许可
@@ -105,7 +109,7 @@ flowchart LR
 | 共享宿主 | [CMake 3.18+ 和 C++17](./代码/项目代码/CMakeLists.txt) | 复用同一份 Rust 静态库和 ORT |
 | Apple 接入 | [本地组件声明](./代码/项目代码/JobsRustOCR.podspec)，iOS 15.1+、[**MacOS**](https://www.apple.com/macos/) 14+ | 桥接、运行时和模型资源，宿主链接对应架构的静态库 |
 | 语言绑定 | [Dart 3.7+、ffi 2.2.0](./代码/项目代码/Dart/pubspec.yaml)，[Python 3.10+](./代码/项目代码/Python/jobs_ocr.py) | FFI 或 ctypes 接入 |
-| 官网 | [Three.js 0.180.0、esbuild 0.25.12](./官网/package.json) | 交互图层与静态站点打包 |
+| 官网 | [Three.js 0.180.0、esbuild 0.25.12、playwright-core 1.56.1](./官网/package.json) | 交互图层与静态站点打包，[浏览器回归](./官网/README.md#verification)另需本机 Chrome |
 
 ## 三、<span id="prepare">共同准备与验证</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -189,9 +193,28 @@ API 在工作线程开始前串行安装，ORT 必须保持加载到进程结束
 
 ## 六、<span id="apple">Apple 原生源码接入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-按任务选择 [iOS 选图回调](./代码/接入示例/Apple/iOS/ReadPhoto.swift)、[桌面窗口](./代码/接入示例/Apple/MacOS/README.md)或[本地组件接入](./代码/接入示例/Apple/CocoaPods/README.md)。[**CocoaPods**](https://cocoapods.org/) 方案会编译图片桥并复制样本与完整模型目录，宿主只需另行构建和链接核心静态库。手动集成时按下文设置。
+按任务选择 [iOS 选图回调](./代码/接入示例/Apple/iOS/ReadPhoto.swift)、[桌面窗口](./代码/接入示例/Apple/MacOS/README.md)或[本地组件接入](./代码/接入示例/Apple/CocoaPods/README.md)。[**CocoaPods**](https://cocoapods.org/) 方案会编译图片桥并复制样本与完整模型目录，宿主只需另行构建和链接核心静态库。手动集成时按下文设置。选图后的数据读取与结果回调可直接查看[示例实现](./代码/接入示例/Apple/CocoaPods/Core/OCRExample.swift)。
 
 ### 6.1、<span id="apple-build">构建、链接与资源</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+#### 6.1.1、<span id="bazel-ios">用 Bazel 同时构建真机和模拟器库</span>
+
+在安装了 [**Xcode**](https://developer.apple.com/xcode/) 与 [**rustup**](https://rustup.rs/) 的 Mac 上，从仓库根目录执行。首次使用时，[启动器](./bazelw)会按[指定版本](./.bazelversion)下载并校验 [**Bazel**](https://bazel.build/)。[构建目标](./BUILD.bazel)在临时目录整理源码，按 `Cargo.lock` 编译，校验 [ONNX Runtime 1.24.2 原始包](./Bazel/OCR/ONNXRuntime.json)，再组装静态库。模型和图片桥仍由宿主提供。
+
+```shell
+./bazelw build //:ocr_ios
+products="$(./bazelw info bazel-bin)"
+ruby .github/Distribution/verify-ios.rb "$products"
+printf '%s\n' "$products/JobsOCRCore.xcframework"
+```
+
+将输出的 `JobsOCRCore.xcframework` 链接到 iOS 宿主。它包含真机 arm64 与模拟器 arm64、x86_64，已合入 ORT，避免再链接一份运行时。[校验脚本](./.github/Distribution/verify-ios.rb)核对 `JobsOCRCore-build.sha256`，分别链接三个架构目标并检查六个 C 导出和 `OrtGetApiBase`。这一步不安装 App，也不执行模型推理。
+
+AI 同步后，可在产品仓运行 `ruby Bazel/check_consumers.rb "$SDK_1" "$SDK_2"`，参数为任意数量的本地 SDK 根目录，每个目录应包含 `Source/JobsOCR`。该[核对工具](./Bazel/check_consumers.rb)只读比较共享代码、接口、锁与构建规则。脚本差异、平台资源和宿主定制单独审阅。各仓构建及 CI 无需访问其他工作副本。
+
+重复执行同一条构建命令可复用本地结果。若已有官方 NuGet 包，可用 `JOBS_OCR_ORT_ARCHIVE` 指定其绝对路径。已备齐 Bazel、Rust 目标、Cargo 依赖及该归档时，设置 `JOBS_OCR_OFFLINE=1` 可禁止 OCR 构建脚本下载依赖。单独部署 [SDK 版构建规则](./Bazel/OCR/defs.bzl)的消费工程可在其仓内执行 `./bazelw run //:install_ocr`，将 iOS 库和校验文件装入自身的 `Frameworks`。已有产物不一致时备份到本组件的 `.build-rust-ocr`，该入口不生成 MacOS 切片。
+
+#### <span id="jobs-toc-heading-14" data-jobs-toc="v2">6.1.2、单独构建静态库与接入图片桥</span><!-- jobs-toc:heading-end -->
 
 仓内 [Apple 桥接源码](./代码/项目代码/Apple/) 为 [**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html)／<u>[**Swift**](https://www.swift.org/)</u> 提供图片解码、后台队列、取消与 JSON 所有权管理。它不依赖系统 OCR。用 [**Xcode**](https://developer.apple.com/xcode/) 准备对应 Apple 工具链；参考 ORT 1.24.2 的最低系统为 iOS 15.1／MacOS 14。示例只生成 ARM64 iOS 真机所需的本地库，不创建 SDK 包：
 
@@ -273,6 +296,8 @@ ArkTS 使用 [Native API 模块](./代码/项目代码/HarmonyOS/JobsOCRModule.c
 [Dart FFI](./代码/项目代码/Dart/lib/jobs_ocr.dart) 通过宿主提供的 `DynamicLibrary` 工作。桌面 Dart 已做真实图片测试，Flutter 移动端需要独立构建共享库并配置资源。Web／WASM 当前没有实现或验证；浏览器不能加载本机动态库，不能把 Rust 跨平台源码等同于已经支持网页。
 
 ## 十、<span id="verification">验证范围与后续接入终点</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+[**Bazel** 的 iOS 本地验收](#bazel-ios)使用 8.5.0、Rust 1.95.0 和 Xcode 27.3，三个目标都完成了 C 接口链接。下表的 iPhone 识别记录属于原有宿主验收，当前新构建的库仍需上机复核。
 
 > 历史证据与当前编译结果分开记录。完整本地盘点见 `.项目相关报告/README.md`，该目录不随源码分发。
 

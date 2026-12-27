@@ -8,11 +8,13 @@
 import PhotosUI
 import UniformTypeIdentifiers
 #if canImport(JobsOCRExample)
-import JobsOCRExample
+import JobsOCRExample  // 文字识别接入示例
 #endif
 
 enum ReadPhoto {
+
     enum PhotoError: Error {
+
         case missingData
     }
 
