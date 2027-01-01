@@ -36,11 +36,11 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             .github/Distribution
-            代码/项目代码/Core/src
-            代码/项目代码/C
-            代码/项目代码/CLI
-            代码/项目代码/Core/tests
-            代码/项目代码/Core/ThirdParty
+            项目代码/Core/src
+            项目代码/C
+            项目代码/CLI
+            项目代码/Core/tests
+            项目代码/Core/ThirdParty
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -87,10 +87,10 @@ jobs:
           sparse-checkout: |
             .github/Distribution
             Bazel/OCR
-            代码/项目代码/Core/src
-            代码/项目代码/Core/tests
-            代码/项目代码/C
-            代码/项目代码/CLI
+            项目代码/Core/src
+            项目代码/Core/tests
+            项目代码/C
+            项目代码/CLI
       - name: Prepare Rust, Xcode and the pinned Bazel version
         shell: bash
         run: |

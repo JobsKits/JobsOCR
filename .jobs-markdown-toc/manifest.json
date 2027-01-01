@@ -4,14 +4,11 @@
     ".github/Distribution/README.md",
     "AGENTS.md",
     "README.md",
-    "TODO/TODO.md",
-    "代码/接入示例/Apple/CocoaPods/README.md",
-    "代码/接入示例/Apple/MacOS/README.md",
-    "代码/接入示例/README.md",
-    "代码/项目代码/Core/README.md",
-    "代码/项目代码/README.md",
-    "官网/README.md",
-    "测试/README.md",
+    ".TODO/TODO.md",
+    "项目代码/Core/README.md",
+    "项目代码/README.md",
+    ".官网/README.md",
+    ".测试/README.md",
     ".项目相关报告/README.md",
     ".项目相关报告/Vision对照/对照说明.md",
     ".项目相关报告/历史证据/README.md",
@@ -34,7 +31,8 @@
     ".项目相关报告/历史证据/测试/iOS/OCNew/README.md",
     ".项目相关报告/历史证据/测试/iOS/OCOld/README.md",
     ".项目相关报告/混排回归/README.md",
-    ".jobs-markdown-toc/README.md"
+    ".jobs-markdown-toc/README.md",
+    ".接入示例/README.md"
   ],
   "countOnly": []
 }

@@ -9,7 +9,7 @@ import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const tools = realpathSync(dirname(fileURLToPath(import.meta.url)))
-const project = join(tools, '../../代码/项目代码')
+const project = join(tools, '../../项目代码')
 const root = join(project, 'Core')
 const [destination, ...extra] = process.argv.slice(2)
 assert(destination && !extra.length, 'Usage: node .github/Distribution/build.mjs <new-output-directory>')

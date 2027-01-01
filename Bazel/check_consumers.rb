@@ -4,7 +4,7 @@ require 'fileutils'
 
 abort 'Usage: ruby Bazel/check_consumers.rb SDK_DIRECTORY ...' if ARGV.empty?
 product = File.expand_path('..', __dir__)
-project = File.join(product, '代码/项目代码')
+project = File.join(product, '项目代码')
 core = File.join(project, 'Core')
 differences = []
 entries = Dir.chdir(core) { Dir['src/**/*.rs', 'tests/**/*.rs', 'tests/layout_reference.json'] }

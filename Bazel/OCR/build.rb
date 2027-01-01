@@ -11,9 +11,9 @@ def sdk_path(path, sdk)
   case path
   when 'Bazel/OCR/BuildRustOCR.command' then 'Scripts/BuildRustOCR.command'
   when 'Bazel/OCR/ONNXRuntime.json' then 'Source/ONNXRuntime.json'
-  when '代码/项目代码/C/JobsOCRCore.h' then 'Source/JobsOCR/include/JobsOCRCore.h'
-  when '代码/项目代码/CLI/main.rs' then 'Source/JobsOCR/src/main.rs'
-  when %r{\A代码/项目代码/Core/} then path.sub('代码/项目代码/Core/', 'Source/JobsOCR/')
+  when '项目代码/C/JobsOCRCore.h' then 'Source/JobsOCR/include/JobsOCRCore.h'
+  when '项目代码/CLI/main.rs' then 'Source/JobsOCR/src/main.rs'
+  when %r{\A项目代码/Core/} then path.sub('项目代码/Core/', 'Source/JobsOCR/')
   else abort "Unexpected OCR input #{path}"
   end
 end

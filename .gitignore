@@ -34,10 +34,10 @@
 **/*.gz
 
 # 本地项目技能与调试、安装及离线部署产物
-/发布包/
+/.发布包/
 /.agents/skills/
-/代码/项目依赖/*/发布包/
-/代码/项目依赖/*/.agents/skills/
+/项目代码/项目依赖/*/.发布包/
+/项目代码/项目依赖/*/.agents/skills/
 # Node.js 依赖与 Python 字节码缓存。
 node_modules
 __pycache__/
@@ -51,5 +51,7 @@ __pycache__/
 项目相关报告/
 
 # 示例安装后生成的依赖和工作区，保留 Podfile 与规格文件。
-/代码/接入示例/Apple/CocoaPods/Pods/
-/代码/接入示例/Apple/CocoaPods/*.xcworkspace/
+
+# Graphify 生成的图谱、报告和缓存只保留在本机。
+.graphify-out/
+graphify-out/

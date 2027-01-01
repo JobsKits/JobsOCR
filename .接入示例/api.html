@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JobsOCR · 接口参考</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#172438;--soft:#f5f7fa;--edge:#dce3ea;--hint:#56657a;--accent:#006e60;--tint:#e1f5ee;--nav:320px}
+@media(prefers-color-scheme:dark){:root{--paper:#101820;--soft:#161f2a;--edge:#2b3b4e;--ink:#e3ecf3;--hint:#adbdce;--accent:#62dfc6;--tint:#163d38}}
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}aside{position:fixed;background:var(--soft);inset:0 auto 0 0;width:var(--nav);display:flex;flex-direction:column;border-right:1px solid var(--edge);padding:26px 18px 0;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin:0 5px}.mark{background:var(--accent);color:var(--paper);font:bold 17px/32px monospace;width:32px;text-align:center;border-radius:9px;flex-shrink:0}.tabs{display:flex;justify-content:space-around;font-size:13px;border-block:1px solid var(--edge);margin:20px 0 15px;padding:10px 0}.tabs a{color:var(--hint)}.tabs b{color:var(--accent)}
+input,button{font:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:8px;padding:6px 10px;color:var(--ink)}input{width:100%;font-size:14px}button{cursor:pointer;font-size:13px}button:hover,button:focus-visible,input:focus-visible{border-color:var(--accent)}nav{overflow-y:auto;margin:6px -6px 0;padding:0 6px 34px;scrollbar-width:thin}nav a{display:block;font-size:14px;line-height:1.5;padding:9px 10px;border-radius:7px;color:var(--ink)}nav a:hover,nav a.active{background:var(--tint);color:var(--accent);text-decoration:none}nav small{display:block;font:12px/1.6 ui-monospace,monospace;margin-top:3px;color:var(--hint)}nav h3,#count{font-size:12px;color:var(--hint);margin:16px 8px 6px}nav b,.verb{color:var(--accent);font:bold 12px/1.6 ui-monospace,monospace}.verb{padding:4px 9px;background:var(--tint);border-radius:6px}.POST,.PUT,.PATCH{color:light-dark(#2656ae,#92baff)}.DELETE{color:light-dark(#b83d36,#ffa69e)}
+main{margin-left:var(--nav)}article{max-width:1010px;margin:auto;padding:44px clamp(26px,5vw,76px) 110px}h1,h2,h3,h4{line-height:1.4;letter-spacing:-.02em}h1{font-size:clamp(26px,3vw,36px);margin:14px 0}h2{border-top:1px solid var(--edge);padding-top:26px;margin-top:40px;font-size:22px}h3{font-size:17px;margin-top:25px}h4{margin:22px 0 8px}li{margin:.4em 0}blockquote{border-left:3px solid var(--accent);margin:18px 0;padding:1px 18px;color:var(--hint);background:var(--soft)}hr{border:0;border-top:1px solid var(--edge)}img{max-width:100%}code{font: .92em/1.6 ui-monospace,"SF Mono",monospace;background:var(--soft);padding:2px 4px;border-radius:4px}pre{position:relative;overflow:auto;background:#111e2d;color:#e6f3f9;margin:0;padding:18px;line-height:1.65;font-size:14px}pre code{background:transparent;padding:0}details{border:1px solid var(--edge);border-radius:10px;margin:16px 0;overflow:hidden}summary{font-weight:600;padding:12px 16px;cursor:pointer;background:var(--soft)}details>p{padding-inline:16px}.copy{float:right;margin:6px 9px;position:relative;z-index:1}.tbl{overflow:auto}table{border-collapse:collapse;min-width:100%;font-size:14px;text-align:left;margin:5px 0 14px}th{background:var(--soft);color:var(--hint)}th,td{padding:10px 12px;border:1px solid var(--edge);vertical-align:top}th{white-space:nowrap}td:first-child{min-width:105px}td:last-child{min-width:150px}section{border-top:1px solid var(--edge);margin:36px 0;padding-top:30px}section h2{margin:8px 0 18px;padding:0;border:none;font-size:23px}section h2 code{background:none;padding:0;font-weight:600}section a.hash{font-size:15px;color:var(--hint);padding:6px}.muted,footer{color:var(--hint);font-size:13px}.actions{display:flex;justify-content:space-between;gap:10px;align-items:center}#menu{display:none}[hidden]{display:none!important}.kicker{color:var(--accent);font-weight:600;font-size:13px}
+@media(max-width:800px){html{scroll-padding-top:72px}aside{position:sticky;top:0;width:100%;max-height:84vh;border:0;border-bottom:1px solid var(--edge);padding:12px 16px}aside:not(.open)>:not(.brand){display:none!important}#menu{display:block;margin-left:auto}main{margin:0}article{padding:24px 16px 70px}table{font-size:13px}th,td{padding:8px}section h2{font-size:19px}.brand{font-size:15px}}
+@media print{aside,button{display:none!important}main{margin:0}article{padding:0}pre{white-space:pre-wrap;color:black;background:white}}
+</style></head><body>
+<aside><div class="brand"><span class="mark">J</span>JobsOCR<button id="menu" aria-expanded="false" aria-controls="catalog">目录与搜索</button></div>
+<div class="tabs"><a href="index.html">接入指南</a><b>接口参考</b><a href="README.md">Markdown</a></div>
+<input type="search" id="q" aria-label="搜索接口参考" placeholder="搜索接口、路径、方法或字段"><div role="status" id="count"></div>
+<nav id="catalog" aria-label="目录"><div><h3>识别核心</h3><a href="#ref-46c0e75b8b10"><b class="C ABI">C ABI</b>　注册运行时函数表<small>jobs_ocr_install_ort_api</small></a><a href="#ref-3ad1079ae5bb"><b class="C ABI">C ABI</b>　读取静态版本串<small>jobs_ocr_version</small></a><a href="#ref-c6301fce8b81"><b class="C ABI">C ABI</b>　按文件路径识别，响应按 JSON 解码<small>jobs_ocr_recognize_file</small></a><a href="#ref-a35a86d7b2ac"><b class="C ABI">C ABI</b>　识别 RGBA 缓冲区，保持输入至调用返回<small>jobs_ocr_recognize_rgba</small></a><a href="#ref-daa0d33f319f"><b class="C ABI">C ABI</b>　请求取消当前识别<small>jobs_ocr_cancel_all</small></a><a href="#ref-e814514479c3"><b class="C ABI">C ABI</b>　释放核心识别结果<small>jobs_ocr_string_free</small></a><a href="#ref-a64f871e88f6"><b class="C ABI">C ABI</b>　共享宿主自动注册运行时并识别文件<small>jobs_ocr_host_file</small></a><a href="#ref-13fb3d3ea5a1"><b class="C ABI">C ABI</b>　释放共享宿主返回值<small>jobs_ocr_host_free</small></a><a href="#ref-53c9b208aae6"><b class="C ABI">C ABI</b>　请求取消共享宿主中的识别<small>jobs_ocr_host_cancel_all</small></a></div><div><h3>语言与平台绑定</h3><a href="#ref-379a65cdc9df"><b class="CLI">CLI</b>　以 CLI 识别本地图片，以下为解析后的结果字段<small>jobs-ocr</small></a><a href="#ref-b9b2a561b5c0"><b class="Rust">Rust</b>　以 Rust 识别本地图片，以下为解析后的结果字段<small>recognize</small></a><a href="#ref-aa4998c58aec"><b class="C++">C++</b>　以 C++ 识别本地图片，以下为解析后的结果字段<small>jobs_ocr::recognizeFile</small></a><a href="#ref-68d21aa1350f"><b class="Python">Python</b>　以 Python 识别本地图片，以下为解析后的结果字段<small>JobsOCR.recognize_file</small></a><a href="#ref-718cf80c5976"><b class="Dart">Dart</b>　以 Dart 识别本地图片，以下为解析后的结果字段<small>JobsOCR.recognizeFile</small></a><a href="#ref-8ce40a35575c"><b class="Android">Android</b>　以 Android 识别本地图片，以下为解析后的结果字段<small>JobsOCR.recognizeFile</small></a><a href="#ref-5d31cb67633a"><b class="ArkTS">ArkTS</b>　以 ArkTS 识别本地图片，以下为解析后的结果字段<small>recognizeFile</small></a><a href="#ref-7fa669ef7395"><b class="Apple">Apple</b>　以 Apple 识别本地图片，以下为解析后的结果字段<small>JobsRustOCR.recognize(image:completion:)</small></a><a href="#ref-7e9234d36bd5"><b class="Apple">Apple</b>　以 Apple 识别本地图片，以下为解析后的结果字段<small>JobsRustOCR.recognize(data:completion:)</small></a><a href="#ref-ad9eca820913"><b class="Apple">Apple</b>　请求取消本进程正在执行的识别<small>JobsRustOCR.cancel</small></a><a href="#ref-2bcb1d1cf056"><b class="Android">Android</b>　请求取消本进程正在执行的识别<small>JobsOCR.cancelAll</small></a><a href="#ref-9ea58e0fcc38"><b class="ArkTS">ArkTS</b>　请求取消本进程正在执行的识别<small>cancelAll</small></a><a href="#ref-8f022335a976"><b class="Dart">Dart</b>　请求取消本进程正在执行的识别<small>JobsOCR.cancelAll</small></a><a href="#ref-7faaf2169887"><b class="Python">Python</b>　请求取消本进程正在执行的识别<small>JobsOCR.cancel_all</small></a><a href="#ref-7f6ce001388d"><b class="Apple">Apple</b>　查询版本<small>JobsRustOCR.coreVersion</small></a><a href="#ref-6e55374f5412"><b class="Apple">Apple</b>　读取平台图片供识别预览<small>JobsRustOCR.sampleImage</small></a><a href="#ref-be59b53d7b5b"><b class="Apple">Apple</b>　读取平台图片供识别预览<small>JobsRustOCR.image(from:)</small></a></div></nav></aside>
+<main><article><div class="actions"><span class="kicker">JobsOCR　/　接口参考</span><button id="fold">展开全部代码</button></div><h1>接口参考</h1><p>26 个接口 · 2 个分组</p><p>本页展示本地调用或宿主协议。请从<a href="./index.html">接入指南</a>确认运行环境和依赖。</p><blockquote>所有演示数据均为虚构，供核对字段和格式。页面离线可读，不发起业务请求。按 <kbd>/</kbd> 搜索，按 <kbd>Enter</kbd> 打开首项。</blockquote><section id="ref-46c0e75b8b10"><span class="verb C ABI">C ABI</span>　<span class="muted">识别核心</span><h2><code>jobs_ocr_install_ort_api</code> <a class="hash" href="#ref-46c0e75b8b10" aria-label="本节链接">#</a></h2><strong>注册运行时函数表</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>api</code></td><td><code>const void *</code></td><td>必填</td><td>OrtGetApiBase 返回的 API v17 表指针</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>result</code></td><td><code>int32_t</code></td><td>函数的实际返回值，非额外包装字段</td></tr></tbody></table></div><h4>失败与排查</h4><p>空表 -1，初始化异常 -2，成功 0</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;api&quot;: &quot;&lt;OrtApi v17&gt;&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;result&quot;: 0
+}</code></pre></details><footer>实现位置　<a href="../项目代码/C/JobsOCRCore.h">项目代码/C/JobsOCRCore.h:9</a></footer></section><section id="ref-3ad1079ae5bb"><span class="verb C ABI">C ABI</span>　<span class="muted">识别核心</span><h2><code>jobs_ocr_version</code> <a class="hash" href="#ref-3ad1079ae5bb" aria-label="本节链接">#</a></h2><strong>读取静态版本串</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>result</code></td><td><code>string</code></td><td>函数的实际返回值，非额外包装字段</td></tr></tbody></table></div><h4>失败与排查</h4><p>只读静态字符串，不释放</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;result&quot;: &quot;jobs-rust-ocr/0.1.0&quot;
+}</code></pre></details><footer>实现位置　<a href="../项目代码/C/JobsOCRCore.h">项目代码/C/JobsOCRCore.h:10</a></footer></section><section id="ref-c6301fce8b81"><span class="verb C ABI">C ABI</span>　<span class="muted">识别核心</span><h2><code>jobs_ocr_recognize_file</code> <a class="hash" href="#ref-c6301fce8b81" aria-label="本节链接">#</a></h2><strong>按文件路径识别，响应按 JSON 解码</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>image_path</code></td><td><code>string</code></td><td>必填</td><td>UTF-8 图片路径</td></tr><tr><td><code>model_dir</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr><tr><td><code>options_json</code></td><td><code>string</code></td><td>可选</td><td>可空的 UTF-8 JSON 参数串</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;image_path&quot;: &quot;demo.png&quot;,
+  &quot;model_dir&quot;: &quot;Models&quot;,
+  &quot;options_json&quot;: &quot;{\&quot;max_side\&quot;:2400,\&quot;max_lines\&quot;:2000,\&quot;deskew\&quot;:true,\&quot;orientation\&quot;:true,\&quot;language_model\&quot;:true,\&quot;min_confidence\&quot;:0.5}&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/C/JobsOCRCore.h">项目代码/C/JobsOCRCore.h:14</a></footer></section><section id="ref-a35a86d7b2ac"><span class="verb C ABI">C ABI</span>　<span class="muted">识别核心</span><h2><code>jobs_ocr_recognize_rgba</code> <a class="hash" href="#ref-a35a86d7b2ac" aria-label="本节链接">#</a></h2><strong>识别 RGBA 缓冲区，保持输入至调用返回</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>pixels</code></td><td><code>const uint8_t *</code></td><td>必填</td><td>连续 RGBA 图像首地址</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>必填</td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>必填</td><td>图像高度，像素</td></tr><tr><td><code>stride</code></td><td><code>size_t</code></td><td>必填</td><td>每行字节跨度</td></tr><tr><td><code>model_dir</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr><tr><td><code>options_json</code></td><td><code>string</code></td><td>可选</td><td>可空的 UTF-8 JSON 参数串</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;pixels&quot;: &quot;&lt;RGBA buffer&gt;&quot;,
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;stride&quot;: 400,
+  &quot;model_dir&quot;: &quot;Models&quot;,
+  &quot;options_json&quot;: &quot;{\&quot;max_side\&quot;:2400,\&quot;max_lines\&quot;:2000,\&quot;deskew\&quot;:true,\&quot;orientation\&quot;:true,\&quot;language_model\&quot;:true,\&quot;min_confidence\&quot;:0.5}&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/C/JobsOCRCore.h">项目代码/C/JobsOCRCore.h:12</a></footer></section><section id="ref-daa0d33f319f"><span class="verb C ABI">C ABI</span>　<span class="muted">识别核心</span><h2><code>jobs_ocr_cancel_all</code> <a class="hash" href="#ref-daa0d33f319f" aria-label="本节链接">#</a></h2><strong>请求取消当前识别</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>失败与排查</h4><p>无返回值，调用方仍须处理进行中的结果</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{}</code></pre></details><footer>实现位置　<a href="../项目代码/C/JobsOCRCore.h">项目代码/C/JobsOCRCore.h:15</a></footer></section><section id="ref-e814514479c3"><span class="verb C ABI">C ABI</span>　<span class="muted">识别核心</span><h2><code>jobs_ocr_string_free</code> <a class="hash" href="#ref-e814514479c3" aria-label="本节链接">#</a></h2><strong>释放核心识别结果</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>value</code></td><td><code>string</code></td><td>必填</td><td>核心分配的字符串首地址</td></tr></tbody></table></div><h4>传出参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>失败与排查</h4><p>无返回值，同一指针只释放一次</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;value&quot;: &quot;&lt;返回指针&gt;&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{}</code></pre></details><footer>实现位置　<a href="../项目代码/C/JobsOCRCore.h">项目代码/C/JobsOCRCore.h:16</a></footer></section><section id="ref-a64f871e88f6"><span class="verb C ABI">C ABI</span>　<span class="muted">识别核心</span><h2><code>jobs_ocr_host_file</code> <a class="hash" href="#ref-a64f871e88f6" aria-label="本节链接">#</a></h2><strong>共享宿主自动注册运行时并识别文件</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>image</code></td><td><code>string</code></td><td>必填</td><td>输入图像文件或平台图像</td></tr><tr><td><code>models</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr><tr><td><code>options_json</code></td><td><code>string</code></td><td>可选</td><td>可空的 UTF-8 JSON 参数串</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;image&quot;: &quot;demo.png&quot;,
+  &quot;models&quot;: &quot;Models&quot;,
+  &quot;options_json&quot;: &quot;{\&quot;max_side\&quot;:2400,\&quot;max_lines\&quot;:2000,\&quot;deskew\&quot;:true,\&quot;orientation\&quot;:true,\&quot;language_model\&quot;:true,\&quot;min_confidence\&quot;:0.5}&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/C/JobsOCRHost.h">项目代码/C/JobsOCRHost.h:11</a></footer></section><section id="ref-13fb3d3ea5a1"><span class="verb C ABI">C ABI</span>　<span class="muted">识别核心</span><h2><code>jobs_ocr_host_free</code> <a class="hash" href="#ref-13fb3d3ea5a1" aria-label="本节链接">#</a></h2><strong>释放共享宿主返回值</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>json</code></td><td><code>string</code></td><td>必填</td><td>宿主分配的响应地址</td></tr></tbody></table></div><h4>传出参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>失败与排查</h4><p>无返回值，不可重复释放</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;json&quot;: &quot;&lt;返回指针&gt;&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{}</code></pre></details><footer>实现位置　<a href="../项目代码/C/JobsOCRHost.h">项目代码/C/JobsOCRHost.h:12</a></footer></section><section id="ref-53c9b208aae6"><span class="verb C ABI">C ABI</span>　<span class="muted">识别核心</span><h2><code>jobs_ocr_host_cancel_all</code> <a class="hash" href="#ref-53c9b208aae6" aria-label="本节链接">#</a></h2><strong>请求取消共享宿主中的识别</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>失败与排查</h4><p>无返回值，仍需处理异步返回</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{}</code></pre></details><footer>实现位置　<a href="../项目代码/C/JobsOCRHost.h">项目代码/C/JobsOCRHost.h:13</a></footer></section><section id="ref-379a65cdc9df"><span class="verb CLI">CLI</span>　<span class="muted">语言与平台绑定</span><h2><code>jobs-ocr</code> <a class="hash" href="#ref-379a65cdc9df" aria-label="本节链接">#</a></h2><strong>以 CLI 识别本地图片，以下为解析后的结果字段</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>runtime</code></td><td><code>string</code></td><td>必填</td><td>运行时动态库路径</td></tr><tr><td><code>models</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr><tr><td><code>image</code></td><td><code>string</code></td><td>必填</td><td>输入图像文件或平台图像</td></tr><tr><td><code>output</code></td><td><code>string</code></td><td>可选</td><td>可选 JSON 文件路径，省略时输出到标准输出</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;runtime&quot;: &quot;libonnxruntime.so&quot;,
+  &quot;models&quot;: &quot;Models&quot;,
+  &quot;image&quot;: &quot;demo.png&quot;,
+  &quot;output&quot;: &quot;result.json&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/CLI/main.rs">项目代码/CLI/main.rs:22</a></footer></section><section id="ref-b9b2a561b5c0"><span class="verb Rust">Rust</span>　<span class="muted">语言与平台绑定</span><h2><code>recognize</code> <a class="hash" href="#ref-b9b2a561b5c0" aria-label="本节链接">#</a></h2><strong>以 Rust 识别本地图片，以下为解析后的结果字段</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>gray</code></td><td><code>Gray</code></td><td>必填</td><td>灰度矩阵</td></tr><tr><td><code>model_dir</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr><tr><td><code>options</code></td><td><code>object</code></td><td>必填</td><td>识别参数</td></tr><tr><td><code>options.max_side</code></td><td><code>integer</code></td><td>必填</td><td>处理长边，默认 2400</td></tr><tr><td><code>options.max_lines</code></td><td><code>integer</code></td><td>必填</td><td>最大行数，1 到 4000</td></tr><tr><td><code>options.deskew</code></td><td><code>boolean</code></td><td>必填</td><td>自动纠斜</td></tr><tr><td><code>options.orientation</code></td><td><code>boolean</code></td><td>必填</td><td>方向判定</td></tr><tr><td><code>options.language_model</code></td><td><code>boolean</code></td><td>必填</td><td>启用语言模型</td></tr><tr><td><code>options.min_confidence</code></td><td><code>number</code></td><td>必填</td><td>最低置信度，0 到 1</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;gray&quot;: &quot;&lt;Gray&gt;&quot;,
+  &quot;model_dir&quot;: &quot;Models&quot;,
+  &quot;options&quot;: {
+    &quot;max_side&quot;: 2400,
+    &quot;max_lines&quot;: 2000,
+    &quot;deskew&quot;: true,
+    &quot;orientation&quot;: true,
+    &quot;language_model&quot;: true,
+    &quot;min_confidence&quot;: 0.5
+  }
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Core/src/lib.rs">项目代码/Core/src/lib.rs:72</a></footer></section><section id="ref-aa4998c58aec"><span class="verb C++">C++</span>　<span class="muted">语言与平台绑定</span><h2><code>jobs_ocr::recognizeFile</code> <a class="hash" href="#ref-aa4998c58aec" aria-label="本节链接">#</a></h2><strong>以 C++ 识别本地图片，以下为解析后的结果字段</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>image</code></td><td><code>string</code></td><td>必填</td><td>输入图像文件或平台图像</td></tr><tr><td><code>models</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr><tr><td><code>options</code></td><td><code>string</code></td><td>可选</td><td>识别参数</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;image&quot;: &quot;demo.png&quot;,
+  &quot;models&quot;: &quot;Models&quot;,
+  &quot;options&quot;: &quot;{\&quot;max_side\&quot;:2400,\&quot;max_lines\&quot;:2000,\&quot;deskew\&quot;:true,\&quot;orientation\&quot;:true,\&quot;language_model\&quot;:true,\&quot;min_confidence\&quot;:0.5}&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Cpp/JobsOCR.hpp">项目代码/Cpp/JobsOCR.hpp:8</a></footer></section><section id="ref-68d21aa1350f"><span class="verb Python">Python</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsOCR.recognize_file</code> <a class="hash" href="#ref-68d21aa1350f" aria-label="本节链接">#</a></h2><strong>以 Python 识别本地图片，以下为解析后的结果字段</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>image</code></td><td><code>string</code></td><td>必填</td><td>输入图像文件或平台图像</td></tr><tr><td><code>models</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr><tr><td><code>options</code></td><td><code>object</code></td><td>可选</td><td>识别参数</td></tr><tr><td><code>options.max_side</code></td><td><code>integer</code></td><td>可选</td><td>处理长边，默认 2400</td></tr><tr><td><code>options.max_lines</code></td><td><code>integer</code></td><td>可选</td><td>最大行数，1 到 4000</td></tr><tr><td><code>options.deskew</code></td><td><code>boolean</code></td><td>可选</td><td>自动纠斜</td></tr><tr><td><code>options.orientation</code></td><td><code>boolean</code></td><td>可选</td><td>方向判定</td></tr><tr><td><code>options.language_model</code></td><td><code>boolean</code></td><td>可选</td><td>启用语言模型</td></tr><tr><td><code>options.min_confidence</code></td><td><code>number</code></td><td>可选</td><td>最低置信度，0 到 1</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;image&quot;: &quot;demo.png&quot;,
+  &quot;models&quot;: &quot;Models&quot;,
+  &quot;options&quot;: {
+    &quot;max_side&quot;: 2400,
+    &quot;max_lines&quot;: 2000,
+    &quot;deskew&quot;: true,
+    &quot;orientation&quot;: true,
+    &quot;language_model&quot;: true,
+    &quot;min_confidence&quot;: 0.5
+  }
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Python/jobs_ocr.py">项目代码/Python/jobs_ocr.py:24</a></footer></section><section id="ref-718cf80c5976"><span class="verb Dart">Dart</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsOCR.recognizeFile</code> <a class="hash" href="#ref-718cf80c5976" aria-label="本节链接">#</a></h2><strong>以 Dart 识别本地图片，以下为解析后的结果字段</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>image</code></td><td><code>string</code></td><td>必填</td><td>输入图像文件或平台图像</td></tr><tr><td><code>models</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr><tr><td><code>options</code></td><td><code>object</code></td><td>可选</td><td>识别参数</td></tr><tr><td><code>options.max_side</code></td><td><code>integer</code></td><td>可选</td><td>处理长边，默认 2400</td></tr><tr><td><code>options.max_lines</code></td><td><code>integer</code></td><td>可选</td><td>最大行数，1 到 4000</td></tr><tr><td><code>options.deskew</code></td><td><code>boolean</code></td><td>可选</td><td>自动纠斜</td></tr><tr><td><code>options.orientation</code></td><td><code>boolean</code></td><td>可选</td><td>方向判定</td></tr><tr><td><code>options.language_model</code></td><td><code>boolean</code></td><td>可选</td><td>启用语言模型</td></tr><tr><td><code>options.min_confidence</code></td><td><code>number</code></td><td>可选</td><td>最低置信度，0 到 1</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;image&quot;: &quot;demo.png&quot;,
+  &quot;models&quot;: &quot;Models&quot;,
+  &quot;options&quot;: {
+    &quot;max_side&quot;: 2400,
+    &quot;max_lines&quot;: 2000,
+    &quot;deskew&quot;: true,
+    &quot;orientation&quot;: true,
+    &quot;language_model&quot;: true,
+    &quot;min_confidence&quot;: 0.5
+  }
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Dart/lib/jobs_ocr.dart">项目代码/Dart/lib/jobs_ocr.dart:32</a></footer></section><section id="ref-8ce40a35575c"><span class="verb Android">Android</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsOCR.recognizeFile</code> <a class="hash" href="#ref-8ce40a35575c" aria-label="本节链接">#</a></h2><strong>以 Android 识别本地图片，以下为解析后的结果字段</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>image</code></td><td><code>string</code></td><td>必填</td><td>输入图像文件或平台图像</td></tr><tr><td><code>models</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;image&quot;: &quot;demo.png&quot;,
+  &quot;models&quot;: &quot;Models&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Android/JobsOCR.java">项目代码/Android/JobsOCR.java:13</a></footer></section><section id="ref-5d31cb67633a"><span class="verb ArkTS">ArkTS</span>　<span class="muted">语言与平台绑定</span><h2><code>recognizeFile</code> <a class="hash" href="#ref-5d31cb67633a" aria-label="本节链接">#</a></h2><strong>以 ArkTS 识别本地图片，以下为解析后的结果字段</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>image</code></td><td><code>string</code></td><td>必填</td><td>输入图像文件或平台图像</td></tr><tr><td><code>models</code></td><td><code>string</code></td><td>必填</td><td>模型目录路径</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;image&quot;: &quot;demo.png&quot;,
+  &quot;models&quot;: &quot;Models&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/HarmonyOS/index.d.ts">项目代码/HarmonyOS/index.d.ts:2</a></footer></section><section id="ref-7fa669ef7395"><span class="verb Apple">Apple</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsRustOCR.recognize(image:completion:)</code> <a class="hash" href="#ref-7fa669ef7395" aria-label="本节链接">#</a></h2><strong>以 Apple 识别本地图片，以下为解析后的结果字段</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>image</code></td><td><code>string</code></td><td>必填</td><td>输入图像文件或平台图像</td></tr><tr><td><code>completion</code></td><td><code>JobsRustOCRCompletion</code></td><td>必填</td><td>主队列回调</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;image&quot;: &quot;&lt;UIImage / NSImage&gt;&quot;,
+  &quot;completion&quot;: &quot;&lt;回调&gt;&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h">项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h:30</a></footer></section><section id="ref-7e9234d36bd5"><span class="verb Apple">Apple</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsRustOCR.recognize(data:completion:)</code> <a class="hash" href="#ref-7e9234d36bd5" aria-label="本节链接">#</a></h2><strong>以 Apple 识别本地图片，以下为解析后的结果字段</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>data</code></td><td><code>Data</code></td><td>必填</td><td>图片字节</td></tr><tr><td><code>completion</code></td><td><code>JobsRustOCRCompletion</code></td><td>必填</td><td>主队列回调</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>ok</code></td><td><code>boolean</code></td><td>识别是否成功</td></tr><tr><td><code>engine</code></td><td><code>string</code></td><td>识别引擎</td></tr><tr><td><code>version</code></td><td><code>string</code></td><td>内核版本</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>markdown</code></td><td><code>string</code></td><td>带版面信息的文字</td></tr><tr><td><code>lines</code></td><td><code>object[]</code></td><td>识别行</td></tr><tr><td><code>lines[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>lines[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>lines[].confidence</code></td><td><code>number</code></td><td>置信度</td></tr><tr><td><code>lines[].script</code></td><td><code>string</code></td><td>文字系统</td></tr><tr><td><code>blocks</code></td><td><code>object[]</code></td><td>版面区块</td></tr><tr><td><code>blocks[].label</code></td><td><code>string</code></td><td>区块类型</td></tr><tr><td><code>blocks[].bbox</code></td><td><code>number[]</code></td><td>行或区块边框坐标</td></tr><tr><td><code>blocks[].text</code></td><td><code>string</code></td><td>识别文字</td></tr><tr><td><code>width</code></td><td><code>integer</code></td><td>图像宽度，像素</td></tr><tr><td><code>height</code></td><td><code>integer</code></td><td>图像高度，像素</td></tr><tr><td><code>rotation</code></td><td><code>integer</code></td><td>旋转角度</td></tr><tr><td><code>skew</code></td><td><code>number</code></td><td>倾斜角度</td></tr><tr><td><code>elapsed_ms</code></td><td><code>number</code></td><td>耗时毫秒</td></tr><tr><td><code>notes</code></td><td><code>string[]</code></td><td>附加说明</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>失败时的原因</td></tr></tbody></table></div><h4>失败与排查</h4><p>失败时 ok=false 并附 error。同步接口请在后台线程执行，宿主入口遇运行时缺失可返回空指针或抛出异常。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;data&quot;: &quot;&lt;图像数据&gt;&quot;,
+  &quot;completion&quot;: &quot;&lt;回调&gt;&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;engine&quot;: &quot;jobs-rust-ocr/indra&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;text&quot;: &quot;Hello&quot;,
+  &quot;markdown&quot;: &quot;Hello&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;text&quot;: &quot;Hello&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;confidence&quot;: 0.98,
+      &quot;script&quot;: &quot;Latin&quot;
+    }
+  ],
+  &quot;blocks&quot;: [
+    {
+      &quot;label&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1,
+        1,
+        98,
+        28
+      ],
+      &quot;text&quot;: &quot;Hello&quot;
+    }
+  ],
+  &quot;width&quot;: 100,
+  &quot;height&quot;: 32,
+  &quot;rotation&quot;: 0,
+  &quot;skew&quot;: 0,
+  &quot;elapsed_ms&quot;: 18.1,
+  &quot;notes&quot;: []
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h">项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h:32</a></footer></section><section id="ref-ad9eca820913"><span class="verb Apple">Apple</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsRustOCR.cancel</code> <a class="hash" href="#ref-ad9eca820913" aria-label="本节链接">#</a></h2><strong>请求取消本进程正在执行的识别</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>失败与排查</h4><p>无返回值。取消后仍须处理迟到的回调或错误。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{}</code></pre></details><footer>实现位置　<a href="../项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h">项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h:35</a></footer></section><section id="ref-2bcb1d1cf056"><span class="verb Android">Android</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsOCR.cancelAll</code> <a class="hash" href="#ref-2bcb1d1cf056" aria-label="本节链接">#</a></h2><strong>请求取消本进程正在执行的识别</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>失败与排查</h4><p>无返回值。取消后仍须处理迟到的回调或错误。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{}</code></pre></details><footer>实现位置　<a href="../项目代码/Android/JobsOCR.java">项目代码/Android/JobsOCR.java:24</a></footer></section><section id="ref-9ea58e0fcc38"><span class="verb ArkTS">ArkTS</span>　<span class="muted">语言与平台绑定</span><h2><code>cancelAll</code> <a class="hash" href="#ref-9ea58e0fcc38" aria-label="本节链接">#</a></h2><strong>请求取消本进程正在执行的识别</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>失败与排查</h4><p>无返回值。取消后仍须处理迟到的回调或错误。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{}</code></pre></details><footer>实现位置　<a href="../项目代码/HarmonyOS/index.d.ts">项目代码/HarmonyOS/index.d.ts:3</a></footer></section><section id="ref-8f022335a976"><span class="verb Dart">Dart</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsOCR.cancelAll</code> <a class="hash" href="#ref-8f022335a976" aria-label="本节链接">#</a></h2><strong>请求取消本进程正在执行的识别</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>失败与排查</h4><p>无返回值。取消后仍须处理迟到的回调或错误。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{}</code></pre></details><footer>实现位置　<a href="../项目代码/Dart/lib/jobs_ocr.dart">项目代码/Dart/lib/jobs_ocr.dart:60</a></footer></section><section id="ref-7faaf2169887"><span class="verb Python">Python</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsOCR.cancel_all</code> <a class="hash" href="#ref-7faaf2169887" aria-label="本节链接">#</a></h2><strong>请求取消本进程正在执行的识别</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>失败与排查</h4><p>无返回值。取消后仍须处理迟到的回调或错误。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{}</code></pre></details><footer>实现位置　<a href="../项目代码/Python/jobs_ocr.py">项目代码/Python/jobs_ocr.py:37</a></footer></section><section id="ref-7f6ce001388d"><span class="verb Apple">Apple</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsRustOCR.coreVersion</code> <a class="hash" href="#ref-7f6ce001388d" aria-label="本节链接">#</a></h2><strong>查询版本</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>result</code></td><td><code>string</code></td><td>函数的实际返回值，非额外包装字段</td></tr></tbody></table></div><h4>失败与排查</h4><p>版本为只读字符串，图片不可用或解码失败时返回 nil。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;result&quot;: &quot;jobs-rust-ocr/0.1.0&quot;
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h">项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h:26</a></footer></section><section id="ref-6e55374f5412"><span class="verb Apple">Apple</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsRustOCR.sampleImage</code> <a class="hash" href="#ref-6e55374f5412" aria-label="本节链接">#</a></h2><strong>读取平台图片供识别预览</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><p class="muted">无独立字段，见下方示例或协议说明。</p><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>result</code></td><td><code>string</code></td><td>函数的实际返回值，非额外包装字段</td></tr></tbody></table></div><h4>失败与排查</h4><p>版本为只读字符串，图片不可用或解码失败时返回 nil。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;result&quot;: &quot;&lt;UIImage / NSImage&gt;&quot;
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h">项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h:27</a></footer></section><section id="ref-be59b53d7b5b"><span class="verb Apple">Apple</span>　<span class="muted">语言与平台绑定</span><h2><code>JobsRustOCR.image(from:)</code> <a class="hash" href="#ref-be59b53d7b5b" aria-label="本节链接">#</a></h2><strong>读取平台图片供识别预览</strong><p>访问条件　本地调用。宿主提供可读取的图片和模型，运行时 API v17 在整个进程内保持加载。</p><h4>传入参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>约束</th><th>位置与含义</th></tr></thead><tbody><tr><td><code>data</code></td><td><code>Data</code></td><td>必填</td><td>图片字节</td></tr></tbody></table></div><h4>传出参数</h4><div class="scroll"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>result</code></td><td><code>string</code></td><td>函数的实际返回值，非额外包装字段</td></tr></tbody></table></div><h4>失败与排查</h4><p>版本为只读字符串，图片不可用或解码失败时返回 nil。</p><h4>模拟数据</h4><details><summary>请求与调用</summary><pre><code>{
+  &quot;data&quot;: &quot;&lt;图片数据&gt;&quot;
+}</code></pre></details><details><summary>响应与返回</summary><pre><code>{
+  &quot;result&quot;: &quot;&lt;UIImage / NSImage&gt;&quot;
+}</code></pre></details><footer>实现位置　<a href="../项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h">项目代码/Apple/Core/JobsRustOCR/JobsRustOCR.h:28</a></footer></section></article></main>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],links=all("nav a"),menu=$("#menu"),q=$("#q"),side=$("aside"),fold=$("#fold");
+function toggle(on){side.classList.toggle("open",on);menu.setAttribute("aria-expanded",on);if(on)q.focus()}
+menu.onclick=()=>toggle(!side.classList.contains("open"));
+const target=a=>document.getElementById(decodeURIComponent(a.hash.slice(1)));
+const searchIndex=links.map(a=>[a,(a.textContent+" "+(target(a)?.tagName==="SECTION"?target(a).textContent:"")).toLowerCase()]);
+function filter(){const parts=q.value.trim().toLowerCase().split(/s+/);let n=0;for(const [a,t] of searchIndex){a.hidden=!parts.every(s=>t.includes(s));if(!a.hidden)n++}for(const group of all("nav div"))group.hidden=!group.querySelector("a:not([hidden])");$("#count").textContent=n?n+" / "+links.length+" 项":"未找到匹配项，试试其他关键词"}
+q.oninput=filter;filter();q.onkeydown=e=>{if(e.key==="Enter")$("nav a:not([hidden])")?.click()};
+document.addEventListener("keydown",e=>{if(e.key==="/"&&e.target!==q){e.preventDefault();toggle(true);q.select()}if(e.key==="Escape"){q.value="";filter();toggle(false);q.blur()}});
+function activate(a){for(const l of links)l.classList.toggle("active",l===a)}
+for(const a of links)a.onclick=()=>{toggle(false);activate(a)};
+const targets=new Map(links.map(a=>[target(a),a]));const ob=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)activate(targets.get(entry.target))},{rootMargin:"0px 0px -72% 0px"});for(const el of targets.keys())if(el)ob.observe(el);
+for(const table of all("table")){let wrap=document.createElement("div");wrap.className="tbl";table.before(wrap);wrap.append(table)}
+for(const pre of all("pre")){const btn=document.createElement("button");btn.textContent="复制";btn.className="copy";const det=pre.closest("details");if(det)det.before(btn);else pre.before(btn);btn.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(pre.textContent);ok=true}catch{const box=document.createElement("textarea");box.value=pre.textContent;document.body.appendChild(box);box.select();ok=document.execCommand("copy");box.remove()}btn.textContent=ok?"已复制":"请手动复制";setTimeout(()=>btn.textContent="复制",1600)}}
+fold.hidden=!$("details");fold.onclick=()=>{const open=!!$("details:not([open])");for(const det of all("details"))det.open=open;fold.textContent=open?"收起全部代码":"展开全部代码"};
+</script></body></html>
